@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: palavrinha_premiada
+      POSTGRES_USER: palavrinha
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-palavrinha_dev_2024}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U palavrinha -d palavrinha_premiada"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://palavrinha:${DB_PASSWORD:-palavrinha_dev_2024}@postgres:5432/palavrinha_premiada
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_ADMIN_SECRET: ${JWT_ADMIN_SECRET:-change-me-admin-in-production}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      ADMIN_URL: ${ADMIN_URL:-http://adm.localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://adm.localhost}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
+      PAYMENT_API_KEY: ${PAYMENT_API_KEY:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
