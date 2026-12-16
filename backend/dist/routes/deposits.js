@@ -42,12 +42,13 @@ router.post('/', auth_1.authenticateUser, async (req, res, next) => {
         res.status(201).json({
             deposit: {
                 id: deposit.id,
-                amount: parseFloat(deposit.amount),
+                amount: deposit.amount,
                 status: deposit.status,
-                pixQrCode: deposit.pix_qr_code,
-                pixCopyPaste: deposit.pix_copy_paste,
-                expiresAt: deposit.pix_expiration,
-                createdAt: deposit.created_at,
+                payment_method: deposit.payment_method,
+                pix_qr_code: deposit.pix_qr_code,
+                pix_copy_paste: deposit.pix_copy_paste,
+                pix_expiration: deposit.pix_expiration,
+                created_at: deposit.created_at,
             },
         });
     }
