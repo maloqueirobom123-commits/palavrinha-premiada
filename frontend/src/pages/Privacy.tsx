@@ -2,60 +2,27 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Privacy() {
+  const sectionStyle: React.CSSProperties = { marginBottom: '1.5rem' };
+  const h2Style: React.CSSProperties = { fontFamily: 'Orbitron, sans-serif', fontSize: '0.95rem', fontWeight: 600, color: '#00e5ff', marginBottom: '0.5rem' };
+  const pStyle: React.CSSProperties = { color: '#8892b0', fontSize: '0.85rem', lineHeight: 1.7 };
+
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <Link to="/" className="text-primary-600 text-sm font-medium hover:underline mb-6 inline-block">&larr; Voltar</Link>
-        <div className="bg-white rounded-xl shadow-sm p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Política de Privacidade</h1>
-          <p className="text-sm text-gray-500 mb-8">Última atualização: Dezembro de 2026</p>
+    <div style={{ minHeight: '100vh', background: '#050611', padding: '3rem 1rem' }}>
+      <div style={{ maxWidth: '48rem', margin: '0 auto' }}>
+        <Link to="/" style={{ color: '#00e5ff', fontSize: '0.875rem', fontWeight: 600, textDecoration: 'none', display: 'inline-block', marginBottom: '1.5rem' }}>&larr; Voltar</Link>
+        <div style={{ background: 'rgba(10,15,30,.8)', border: '1px solid rgba(0,229,255,.1)', borderRadius: '1rem', padding: '2rem' }}>
+          <h1 style={{ fontFamily: 'Orbitron, sans-serif', fontSize: '1.5rem', fontWeight: 700, color: '#e6f1ff', marginBottom: '0.5rem' }}>Politica de Privacidade</h1>
+          <p style={{ fontSize: '0.8rem', color: '#4a5568', marginBottom: '2rem' }}>Ultima atualizacao: Dezembro de 2026</p>
 
-          <div className="prose prose-gray max-w-none space-y-6 text-sm leading-relaxed text-gray-700">
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">1. Coleta de Dados</h2>
-              <p>Coletamos as seguintes informações: nome completo, endereço de e-mail, número de telefone, CPF (quando informado), dados de transações financeiras e informações de uso da plataforma. Estes dados são necessários para a prestação dos serviços e cumprimento de obrigações legais.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">2. Uso dos Dados</h2>
-              <p>Seus dados pessoais são utilizados para: criação e gerenciamento de conta, processamento de transações financeiras, prevenção a fraudes, comunicação sobre a plataforma, cumprimento de obrigações legais e regulatórias, e melhoria dos nossos serviços.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">3. Proteção dos Dados</h2>
-              <p>Implementamos medidas de segurança técnicas e organizacionais para proteger seus dados, incluindo: criptografia de senhas, proteção contra acessos não autorizados, monitoramento de atividades suspeitas e controle de acesso baseado em permissões.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">4. Compartilhamento</h2>
-              <p>Seus dados não são vendidos a terceiros. Podem ser compartilhados apenas com: provedores de serviço de pagamento (para processamento de transações), autoridades competentes (quando exigido por lei), e prestadores de serviço essenciais para a operação da plataforma.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">5. Seus Direitos (LGPD)</h2>
-              <p>Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você tem direito a: confirmar a existência de tratamento, acessar seus dados, corrigir dados incompletos ou desatualizados, solicitar a anonimização ou eliminação de dados desnecessários, solicitar a portabilidade dos dados, e revogar o consentimento.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">6. Cookies</h2>
-              <p>Utilizamos cookies e tecnologias similares para melhorar a experiência do usuário, manter sessões ativas e coletar dados de uso. Você pode gerenciar as preferências de cookies nas configurações do seu navegador.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">7. Retenção de Dados</h2>
-              <p>Seus dados são mantidos pelo tempo necessário para a prestação dos serviços e cumprimento de obrigações legais. Dados financeiros são retidos conforme exigências regulatórias aplicáveis.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">8. Alterações</h2>
-              <p>Esta política pode ser atualizada periodicamente. Notificaremos sobre alterações significativas através da plataforma. O uso continuado após alterações constitui aceitação da política atualizada.</p>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">9. Contato</h2>
-              <p>Para exercer seus direitos ou esclarecer dúvidas sobre esta política de privacidade, entre em contato através do sistema de suporte da plataforma.</p>
-            </section>
-          </div>
+          <section style={sectionStyle}><h2 style={h2Style}>1. Coleta de Dados</h2><p style={pStyle}>Coletamos as seguintes informacoes: nome completo, endereco de e-mail, numero de telefone, CPF, dados de transacoes financeiras e informacoes de uso da plataforma. Estes dados sao necessarios para a prestacao dos servicos e cumprimento de obrigacoes legais.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>2. Uso dos Dados</h2><p style={pStyle}>Seus dados pessoais sao utilizados para: criacao e gerenciamento de conta, processamento de transacoes financeiras, prevencao a fraudes, comunicacao sobre a plataforma, cumprimento de obrigacoes legais e regulatorias, e melhoria dos nossos servicos.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>3. Protecao dos Dados</h2><p style={pStyle}>Implementamos medidas de seguranca tecnicas e organizacionais para proteger seus dados, incluindo: criptografia de senhas, protecao contra acessos nao autorizados, monitoramento de atividades suspeitas e controle de acesso baseado em permissoes.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>4. Compartilhamento</h2><p style={pStyle}>Seus dados nao sao vendidos a terceiros. Podem ser compartilhados apenas com: provedores de servico de pagamento (para processamento de transacoes), autoridades competentes (quando exigido por lei), e prestadores de servico essenciais para a operacao da plataforma.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>5. Seus Direitos (LGPD)</h2><p style={pStyle}>Em conformidade com a Lei Geral de Protecao de Dados (Lei 13.709/2018), voce tem direito a: confirmar a existencia de tratamento, acessar seus dados, corrigir dados incompletos ou desatualizados, solicitar a anonimizacao ou eliminacao de dados desnecessarios, solicitar a portabilidade dos dados, e revogar o consentimento.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>6. Cookies</h2><p style={pStyle}>Utilizamos cookies e tecnologias similares para melhorar a experiencia do usuario, manter sessoes ativas e coletar dados de uso. Voce pode gerenciar as preferencias de cookies nas configuracoes do seu navegador.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>7. Retencao de Dados</h2><p style={pStyle}>Seus dados sao mantidos pelo tempo necessario para a prestacao dos servicos e cumprimento de obrigacoes legais. Dados financeiros sao retidos conforme exigencias regulatorias aplicaveis.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>8. Alteracoes</h2><p style={pStyle}>Esta politica pode ser atualizada periodicamente. Notificaremos sobre alteracoes significativas atraves da plataforma. O uso continuado apos alteracoes constitui aceitacao da politica atualizada.</p></section>
+          <section style={sectionStyle}><h2 style={h2Style}>9. Contato</h2><p style={pStyle}>Para exercer seus direitos ou esclarecer duvidas sobre esta politica de privacidade, entre em contato atraves do sistema de suporte da plataforma.</p></section>
         </div>
       </div>
     </div>

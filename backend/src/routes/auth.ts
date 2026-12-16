@@ -26,8 +26,27 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     if (password.length < 8) {
       throw new ValidationError('A senha deve ter no mínimo 8 caracteres');
     }
-    if (cpf && !isValidCPF(cpf)) {
+
+    if (!cpf) {
+      throw new ValidationError('CPF é obrigatório');
+    }
+    const cpfClean = cpf.replace(/\D/g, '');
+    if (cpfClean.length !== 11) {
+      throw new ValidationError('CPF deve ter exatamente 11 dígitos');
+    }
+    if (!isValidCPF(cpf)) {
       throw new ValidationError('CPF inválido');
+    }
+
+    if (!phone) {
+      throw new ValidationError('Telefone é obrigatório');
+    }
+    const phoneClean = phone.replace(/\D/g, '');
+    if (phoneClean.length !== 11) {
+      throw new ValidationError('Telefone deve ter exatamente 11 dígitos (DDD + número)');
+    }
+    if (!/^[1-9][1-9]\d{9}$/.test(phoneClean)) {
+      throw new ValidationError('Telefone inválido');
     }
 
     const { rows: existing } = await db.query(
@@ -38,14 +57,20 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
       throw new ConflictError('Este e-mail já está cadastrado');
     }
 
-    if (cpf) {
-      const { rows: cpfExisting } = await db.query(
-        'SELECT id FROM users WHERE cpf = $1',
-        [cpf.replace(/\D/g, '')]
-      );
-      if (cpfExisting.length > 0) {
-        throw new ConflictError('Este CPF já está cadastrado');
-      }
+    const { rows: cpfExisting } = await db.query(
+      'SELECT id FROM users WHERE cpf = $1',
+      [cpfClean]
+    );
+    if (cpfExisting.length > 0) {
+      throw new ConflictError('Este CPF já está cadastrado');
+    }
+
+    const { rows: phoneExisting } = await db.query(
+      'SELECT id FROM users WHERE phone = $1',
+      [phoneClean]
+    );
+    if (phoneExisting.length > 0) {
+      throw new ConflictError('Este telefone já está cadastrado');
     }
 
     const passwordHash = await bcrypt.hash(password, env.bcryptRounds);
@@ -54,7 +79,7 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const { rows: [user] } = await db.query(
       `INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, cpf, status, created_at`,
-      [name.trim(), email.toLowerCase().trim(), passwordHash, phone || null, cpf ? cpf.replace(/\D/g, '') : null, verificationToken]
+      [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean, verificationToken]
     );
 
     await getOrCreateWallet(user.id);

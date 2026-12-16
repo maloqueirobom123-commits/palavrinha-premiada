@@ -10,6 +10,17 @@ interface Notification {
   created_at: string;
 }
 
+const typeStyles: Record<string, { bg: string; border: string; color: string; label: string }> = {
+  deposit: { bg: 'rgba(69,255,154,0.08)', border: 'rgba(69,255,154,0.25)', color: '#45ff9a', label: 'Deposito' },
+  withdrawal: { bg: 'rgba(0,229,255,0.08)', border: 'rgba(0,229,255,0.25)', color: '#00e5ff', label: 'Saque' },
+  game: { bg: 'rgba(168,85,247,0.08)', border: 'rgba(168,85,247,0.25)', color: '#c084fc', label: 'Jogo' },
+  system: { bg: 'rgba(199,249,255,0.04)', border: 'rgba(199,249,255,0.1)', color: 'rgba(199,249,255,0.5)', label: 'Sistema' },
+  info: { bg: 'rgba(0,229,255,0.06)', border: 'rgba(0,229,255,0.15)', color: '#00e5ff', label: 'Info' },
+  success: { bg: 'rgba(69,255,154,0.08)', border: 'rgba(69,255,154,0.2)', color: '#45ff9a', label: 'Sucesso' },
+  warning: { bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.25)', color: '#f59e0b', label: 'Aviso' },
+  error: { bg: 'rgba(239,68,68,0.08)', border: 'rgba(239,68,68,0.25)', color: '#fca5a5', label: 'Erro' },
+};
+
 export default function Notifications() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -25,59 +36,54 @@ export default function Notifications() {
   useEffect(() => { fetchNotifications(); }, []);
 
   const markAllRead = async () => {
-    try {
-      await api.put('/notifications/read-all');
-      fetchNotifications();
-    } catch {}
-  };
-
-  const typeBadge = (type: string) => {
-    const map: Record<string, { bg: string; label: string }> = {
-      deposit: { bg: 'bg-green-100 text-green-800', label: 'Depósito' },
-      withdrawal: { bg: 'bg-blue-100 text-blue-800', label: 'Saque' },
-      game: { bg: 'bg-purple-100 text-purple-800', label: 'Jogo' },
-      system: { bg: 'bg-gray-100 text-gray-800', label: 'Sistema' },
-      info: { bg: 'bg-sky-100 text-sky-800', label: 'Info' },
-      success: { bg: 'bg-green-100 text-green-800', label: 'Sucesso' },
-      warning: { bg: 'bg-yellow-100 text-yellow-800', label: 'Aviso' },
-      error: { bg: 'bg-red-100 text-red-800', label: 'Erro' },
-    };
-    const info = map[type] || { bg: 'bg-gray-100 text-gray-600', label: type };
-    return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${info.bg}`}>{info.label}</span>;
+    try { await api.put('/notifications/read-all'); fetchNotifications(); } catch {}
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Notificações
-          {unreadCount > 0 && <span className="ml-2 text-sm font-normal text-gray-500">({unreadCount} não lidas)</span>}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '1.35rem', color: '#f5f8ff', margin: 0 }}>
+          Notificacoes
+          {unreadCount > 0 && <span style={{ fontSize: '0.82rem', fontWeight: 400, color: 'rgba(199,249,255,0.5)', marginLeft: '0.5rem' }}>({unreadCount} nao lidas)</span>}
         </h1>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} className="text-primary-600 text-sm font-medium hover:underline">Marcar todas como lidas</button>
+          <button onClick={markAllRead} className="cyber-link" style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Chakra Petch', system-ui, sans-serif", fontSize: '0.82rem' }}>
+            Marcar todas como lidas
+          </button>
         )}
       </div>
 
-      <div className="card">
+      <div className="cyber-card">
         {notifications.length === 0 ? (
-          <p className="text-gray-400 text-center py-8">Nenhuma notificação</p>
+          <p style={{ textAlign: 'center', color: 'rgba(199,249,255,0.4)', padding: '2rem 0' }}>Nenhuma notificacao</p>
         ) : (
-          <div className="divide-y">
-            {notifications.map((n) => (
-              <div key={n.id} className={`py-4 ${!n.is_read ? 'bg-primary-50/30 -mx-6 px-6' : ''}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      {!n.is_read && <span className="w-2 h-2 bg-primary-500 rounded-full shrink-0" />}
-                      <h3 className={`text-sm ${!n.is_read ? 'font-semibold' : 'font-medium'} text-gray-900`}>{n.title}</h3>
-                      {typeBadge(n.type)}
+          <div>
+            {notifications.map((n) => {
+              const ts = typeStyles[n.type] || typeStyles.system;
+              return (
+                <div key={n.id} style={{
+                  padding: '0.85rem 0', borderBottom: '1px solid rgba(0,229,255,0.04)',
+                  background: !n.is_read ? 'rgba(0,229,255,0.03)' : 'transparent',
+                  marginLeft: !n.is_read ? '-1.25rem' : 0,
+                  marginRight: !n.is_read ? '-1.25rem' : 0,
+                  paddingLeft: !n.is_read ? '1.25rem' : 0,
+                  paddingRight: !n.is_read ? '1.25rem' : 0,
+                  borderRadius: !n.is_read ? 8 : 0,
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem', flexWrap: 'wrap' }}>
+                        {!n.is_read && <span style={{ width: 7, height: 7, background: '#00e5ff', borderRadius: '50%', flexShrink: 0 }} />}
+                        <h3 style={{ color: '#f5f8ff', fontSize: '0.88rem', fontWeight: !n.is_read ? 700 : 500, margin: 0 }}>{n.title}</h3>
+                        <span style={{ display: 'inline-block', padding: '0.15rem 0.5rem', borderRadius: 999, fontSize: '0.65rem', fontWeight: 600, background: ts.bg, border: `1px solid ${ts.border}`, color: ts.color }}>{ts.label}</span>
+                      </div>
+                      <p style={{ color: 'rgba(199,249,255,0.55)', fontSize: '0.82rem', margin: 0 }}>{n.message}</p>
                     </div>
-                    <p className="text-sm text-gray-600">{n.message}</p>
+                    <span style={{ color: 'rgba(199,249,255,0.25)', fontSize: '0.7rem', flexShrink: 0 }}>{new Date(n.created_at).toLocaleDateString('pt-BR')}</span>
                   </div>
-                  <span className="text-xs text-gray-400 shrink-0">{new Date(n.created_at).toLocaleDateString('pt-BR')}</span>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

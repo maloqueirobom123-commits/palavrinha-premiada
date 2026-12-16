@@ -64,3 +64,1364 @@
     @apply bg-gray-500 text-white;
   }
 }
+
+/* ============================================================
+   CYBERPUNK HOME PAGE
+   ============================================================ */
+
+.cyber-root {
+  min-height: 100vh;
+  background: #050611;
+  color: #f5f8ff;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.cyber-root *,
+.cyber-root *::before,
+.cyber-root *::after {
+  box-sizing: border-box;
+}
+
+.cyber-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(0,229,255,0.14), transparent 70%),
+    radial-gradient(50% 40% at 50% 100%, rgba(69,255,154,0.10), transparent 70%),
+    linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px) 0 0 / 44px 100%;
+}
+
+/* Header */
+.cyber-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: rgba(5,6,17,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0,229,255,0.08);
+}
+
+.cyber-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cyber-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #050611;
+}
+
+.cyber-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cyber-login-link {
+  color: #c7f9ff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.cyber-login-link:hover {
+  color: #fff;
+}
+
+.cyber-register-link {
+  display: inline-block;
+  padding: 0.45rem 1.1rem;
+  border: 1.5px solid #00e5ff;
+  border-radius: 8px;
+  color: #00e5ff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.cyber-register-link:hover {
+  background: rgba(0,229,255,0.1);
+  box-shadow: 0 0 16px rgba(0,229,255,0.2);
+}
+
+/* Hero */
+.cyber-hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 4rem 1.5rem 2rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.2);
+  color: #00e5ff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.cyber-hero h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+  background: linear-gradient(180deg, #fff 40%, #a0d8ef 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cyber-hero p {
+  color: rgba(199,249,255,0.6);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 auto 2rem;
+  max-width: 480px;
+}
+
+.cyber-hero-cta {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  color: #050611;
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.25s;
+  box-shadow: 0 0 24px rgba(0,229,255,0.2);
+}
+.cyber-hero-cta:hover {
+  box-shadow: 0 0 40px rgba(0,229,255,0.35);
+  transform: translateY(-1px);
+}
+
+.cyber-mini-link {
+  display: block;
+  color: rgba(199,249,255,0.5);
+  font-size: 0.88rem;
+  text-decoration: none;
+  margin: 0.6rem auto;
+  transition: color 0.2s;
+}
+.cyber-mini-link:hover {
+  color: #c7f9ff;
+}
+
+.cyber-ghost-cta {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0.5rem auto 0;
+  padding: 0.85rem 1.5rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(199,249,255,0.15);
+  background: rgba(199,249,255,0.03);
+  color: #c7f9ff;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.25s;
+}
+.cyber-ghost-cta:hover {
+  border-color: rgba(0,229,255,0.3);
+  background: rgba(0,229,255,0.05);
+}
+
+/* Game Card */
+.cyber-play-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(0,229,255,0.12);
+  text-decoration: none;
+  color: #f5f8ff;
+  transition: border-color 0.3s;
+}
+.cyber-play-card:hover {
+  border-color: rgba(0,229,255,0.3);
+}
+
+.cyber-play-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.cyber-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.2);
+  color: #00e5ff;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cyber-play-card-top strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(199,249,255,0.4);
+  border: 1px solid rgba(199,249,255,0.12);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+}
+
+.cyber-play-card-copy small {
+  display: block;
+  color: #00e5ff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.cyber-play-card-copy h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: 0 0 0.4rem;
+}
+
+.cyber-play-card-copy p {
+  color: rgba(199,249,255,0.5);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0 0 1rem;
+}
+
+/* Board grid */
+.cyber-board-frame {
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: rgba(5,6,17,0.6);
+  border: 1px solid rgba(0,229,255,0.06);
+  margin-bottom: 1rem;
+}
+
+.cyber-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.cyber-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: rgba(15,20,40,0.8);
+  border: 1px solid rgba(0,229,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #f5f8ff;
+}
+
+.cyber-cell.letter {
+  background: rgba(0,229,255,0.06);
+  border-color: rgba(0,229,255,0.2);
+}
+
+.cyber-cell.missing {
+  background: rgba(168,85,247,0.3);
+  border-color: rgba(168,85,247,0.5);
+  animation: pulse-missing 2s ease-in-out infinite;
+}
+
+@keyframes pulse-missing {
+  0%, 100% { box-shadow: 0 0 0 rgba(168,85,247,0); }
+  50% { box-shadow: 0 0 12px rgba(168,85,247,0.4); }
+}
+
+/* Letter options */
+.cyber-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-options span {
+  padding: 0.65rem;
+  border-radius: 10px;
+  background: rgba(15,20,40,0.8);
+  border: 1px solid rgba(199,249,255,0.1);
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #c7f9ff;
+  transition: all 0.2s;
+}
+
+.cyber-options span.hot {
+  background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(69,255,154,0.15));
+  border-color: #00e5ff;
+  color: #00e5ff;
+  box-shadow: 0 0 16px rgba(0,229,255,0.15);
+}
+
+/* Stats */
+.cyber-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-stats span {
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(15,20,40,0.6);
+  border: 1px solid rgba(0,229,255,0.06);
+  font-size: 0.75rem;
+  color: rgba(199,249,255,0.5);
+  line-height: 1.3;
+}
+
+.cyber-stats span b {
+  display: block;
+  color: #c7f9ff;
+  font-size: 0.85rem;
+  margin-bottom: 0.1rem;
+}
+
+/* Card CTA button */
+.cyber-card-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  color: #050611;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s;
+}
+.cyber-card-btn:hover {
+  box-shadow: 0 0 32px rgba(0,229,255,0.3);
+}
+
+/* Benefits */
+.cyber-benefits {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.cyber-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cyber-benefits svg {
+  flex-shrink: 0;
+  color: #00e5ff;
+}
+
+.cyber-benefits strong {
+  color: #00e5ff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+}
+
+.cyber-benefits span {
+  color: rgba(199,249,255,0.5);
+  font-size: 0.88rem;
+}
+
+/* Bottom CTA section */
+.cyber-bottom {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 3rem auto 0;
+  padding: 2.5rem 1.5rem;
+  border-radius: 16px;
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(0,229,255,0.1);
+  text-align: center;
+}
+
+.cyber-bottom h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.35;
+  margin: 1rem 0 0.5rem;
+}
+
+.cyber-bottom p {
+  color: rgba(199,249,255,0.5);
+  font-size: 0.92rem;
+  margin: 0 0 1.5rem;
+}
+
+.cyber-bottom-cta {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  border-radius: 10px;
+  border: 1.5px solid #00e5ff;
+  color: #00e5ff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s;
+}
+.cyber-bottom-cta:hover {
+  background: rgba(0,229,255,0.08);
+  box-shadow: 0 0 24px rgba(0,229,255,0.2);
+}
+
+/* Footer */
+.cyber-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 3rem;
+  padding: 2rem 1.5rem;
+  border-top: 1px solid rgba(0,229,255,0.06);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cyber-footer span {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #c7f9ff;
+}
+
+.cyber-footer a {
+  color: rgba(199,249,255,0.4);
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: color 0.2s;
+}
+.cyber-footer a:hover {
+  color: #c7f9ff;
+}
+
+.cyber-footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+@media (max-width: 480px) {
+  .cyber-hero { padding: 2.5rem 1rem 1.5rem; }
+  .cyber-hero h1 { font-size: 1.75rem; }
+  .cyber-play-card { margin: 1.5rem 1rem; }
+  .cyber-cell { font-size: 0.7rem; }
+  .cyber-footer { flex-direction: column; text-align: center; }
+}
+
+/* ============================================================
+   CYBERPUNK AUTH PAGES (Login / Register)
+   ============================================================ */
+
+.cyber-auth {
+  min-height: 100vh;
+  background: #050611;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-auth::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(0,229,255,0.12), transparent 70%),
+    radial-gradient(50% 40% at 50% 100%, rgba(69,255,154,0.08), transparent 70%),
+    linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px) 0 0 / 44px 100%;
+}
+
+.cyber-auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  background: rgba(10,15,30,0.9);
+  border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(16px);
+}
+
+.cyber-auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  text-decoration: none;
+}
+
+.cyber-auth-logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #050611;
+}
+
+.cyber-auth-logo span {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+.cyber-auth-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #f5f8ff;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.cyber-auth-subtitle {
+  color: rgba(199,249,255,0.5);
+  font-size: 0.88rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.cyber-auth-error {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-auth-success {
+  background: rgba(69,255,154,0.08);
+  border: 1px solid rgba(69,255,154,0.25);
+  color: #45ff9a;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-field {
+  margin-bottom: 1rem;
+}
+
+.cyber-field label {
+  display: block;
+  color: rgba(199,249,255,0.7);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+.cyber-field .required {
+  color: #00e5ff;
+}
+
+.cyber-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cyber-input-wrap svg {
+  position: absolute;
+  left: 0.85rem;
+  color: rgba(199,249,255,0.3);
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.cyber-input-wrap input:focus ~ svg,
+.cyber-input-wrap input:focus + svg {
+  color: #00e5ff;
+}
+
+.cyber-input {
+  width: 100%;
+  padding: 0.75rem 0.85rem 0.75rem 2.6rem;
+  background: rgba(5,6,17,0.6);
+  border: 1px solid rgba(199,249,255,0.1);
+  border-radius: 10px;
+  color: #f5f8ff;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-size: 0.92rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.cyber-input::placeholder {
+  color: rgba(199,249,255,0.25);
+}
+
+.cyber-input:focus {
+  border-color: rgba(0,229,255,0.4);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+}
+
+.cyber-input.has-error {
+  border-color: rgba(239,68,68,0.5);
+}
+
+.cyber-input.is-valid {
+  border-color: rgba(69,255,154,0.4);
+}
+
+.cyber-field-hint {
+  font-size: 0.75rem;
+  color: rgba(199,249,255,0.35);
+  margin-top: 0.3rem;
+}
+
+.cyber-field-error {
+  font-size: 0.75rem;
+  color: #fca5a5;
+  margin-top: 0.3rem;
+}
+
+.cyber-toggle-pw {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: rgba(199,249,255,0.35);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.cyber-toggle-pw:hover {
+  color: #00e5ff;
+}
+
+.cyber-pw-strength {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.5rem;
+}
+
+.cyber-pw-strength > div {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(199,249,255,0.1);
+  transition: background 0.3s;
+}
+
+.cyber-pw-strength.str-1 > div:nth-child(1) { background: #ef4444; }
+.cyber-pw-strength.str-2 > div:nth-child(-n+2) { background: #f59e0b; }
+.cyber-pw-strength.str-3 > div:nth-child(-n+3) { background: #00e5ff; }
+.cyber-pw-strength.str-4 > div { background: #45ff9a; }
+
+.cyber-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .cyber-row { grid-template-columns: 1fr; }
+}
+
+.cyber-auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem 1.5rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  color: #050611;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 0 20px rgba(0,229,255,0.15);
+  margin-top: 0.5rem;
+}
+
+.cyber-auth-btn:hover:not(:disabled) {
+  box-shadow: 0 0 32px rgba(0,229,255,0.3);
+  transform: translateY(-1px);
+}
+
+.cyber-auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cyber-auth-btn .spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(5,6,17,0.3);
+  border-top-color: #050611;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.cyber-auth-footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: rgba(199,249,255,0.45);
+  font-size: 0.88rem;
+}
+
+.cyber-auth-footer a {
+  color: #00e5ff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.cyber-auth-footer a:hover {
+  color: #45ff9a;
+}
+
+.cyber-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  color: rgba(199,249,255,0.25);
+  font-size: 0.8rem;
+}
+
+.cyber-auth-divider::before,
+.cyber-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(199,249,255,0.08);
+}
+
+/* ============================================================
+   CYBERPUNK LAYOUT (Authenticated Shell)
+   ============================================================ */
+
+.cyber-layout {
+  min-height: 100vh;
+  background: #050611;
+  color: #f5f8ff;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+}
+
+.cyber-layout-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(0,229,255,0.08), transparent 70%),
+    radial-gradient(50% 40% at 50% 100%, rgba(69,255,154,0.06), transparent 70%);
+}
+
+.cyber-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: rgba(5,6,17,0.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(0,229,255,0.08);
+}
+
+.cyber-topbar-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-topbar-brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: #050611;
+}
+
+.cyber-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cyber-balance-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(0,229,255,0.06);
+  border: 1px solid rgba(0,229,255,0.15);
+  font-size: 0.82rem;
+}
+
+.cyber-balance-pill .label {
+  color: rgba(199,249,255,0.5);
+}
+
+.cyber-balance-pill .amount {
+  color: #00e5ff;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+}
+
+.cyber-notif-btn {
+  position: relative;
+  background: none;
+  border: none;
+  color: rgba(199,249,255,0.6);
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.cyber-notif-btn:hover {
+  color: #00e5ff;
+  background: rgba(0,229,255,0.06);
+}
+
+.cyber-notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: #ef4444;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cyber-logout-btn {
+  background: none;
+  border: 1px solid rgba(199,249,255,0.1);
+  color: rgba(199,249,255,0.6);
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cyber-logout-btn:hover {
+  border-color: rgba(239,68,68,0.3);
+  color: #fca5a5;
+  background: rgba(239,68,68,0.06);
+}
+
+.cyber-mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: #c7f9ff;
+  cursor: pointer;
+  padding: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .cyber-mobile-toggle { display: flex; }
+  .cyber-topbar-right .cyber-balance-pill,
+  .cyber-topbar-right .cyber-logout-btn { display: none; }
+}
+
+.cyber-mobile-menu {
+  display: none;
+  background: rgba(5,6,17,0.95);
+  border-bottom: 1px solid rgba(0,229,255,0.08);
+  padding: 0.5rem 1rem 1rem;
+}
+
+.cyber-mobile-menu.open { display: block; }
+
+@media (min-width: 769px) {
+  .cyber-mobile-menu { display: none !important; }
+}
+
+.cyber-mobile-menu .balance-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(0,229,255,0.06);
+  margin-bottom: 0.5rem;
+  color: rgba(199,249,255,0.5);
+  font-size: 0.85rem;
+}
+
+.cyber-mobile-menu .balance-row strong {
+  color: #00e5ff;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+}
+
+.cyber-mobile-menu a,
+.cyber-mobile-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: rgba(199,249,255,0.7);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border: none;
+  background: none;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cyber-mobile-menu a:hover,
+.cyber-mobile-menu button:hover {
+  background: rgba(0,229,255,0.06);
+  color: #c7f9ff;
+}
+
+.cyber-mobile-menu a.active {
+  background: rgba(0,229,255,0.1);
+  color: #00e5ff;
+}
+
+.cyber-layout-body {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.cyber-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 70px;
+  align-self: flex-start;
+}
+
+@media (max-width: 768px) {
+  .cyber-sidebar { display: none; }
+}
+
+.cyber-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  color: rgba(199,249,255,0.55);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+
+.cyber-sidebar a:hover {
+  background: rgba(0,229,255,0.06);
+  color: #c7f9ff;
+}
+
+.cyber-sidebar a.active {
+  background: rgba(0,229,255,0.1);
+  color: #00e5ff;
+  border-left: 2px solid #00e5ff;
+}
+
+.cyber-sidebar a svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+.cyber-sidebar a.active svg {
+  opacity: 1;
+}
+
+.cyber-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Mobile bottom nav */
+.cyber-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(5,6,17,0.95);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(0,229,255,0.08);
+  padding: 0.4rem 0 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .cyber-bottom-nav { display: flex; justify-content: space-around; }
+  .cyber-layout-body { padding-bottom: 5rem; }
+}
+
+.cyber-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem 0.5rem;
+  color: rgba(199,249,255,0.4);
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.cyber-bottom-nav a.active {
+  color: #00e5ff;
+}
+
+.cyber-bottom-nav a svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ============================================================
+   CYBERPUNK DASHBOARD CARDS
+   ============================================================ */
+
+.cyber-card {
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(0,229,255,0.1);
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: border-color 0.2s;
+}
+
+.cyber-card:hover {
+  border-color: rgba(0,229,255,0.2);
+}
+
+.cyber-card h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #f5f8ff;
+  margin-bottom: 1rem;
+}
+
+.cyber-balance-card {
+  background: linear-gradient(135deg, rgba(0,229,255,0.12), rgba(69,255,154,0.08));
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.cyber-balance-card .label {
+  color: rgba(199,249,255,0.6);
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.cyber-balance-card .value {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #00e5ff, #45ff9a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cyber-balance-card .bonus {
+  color: rgba(199,249,255,0.45);
+  font-size: 0.82rem;
+  margin-top: 0.25rem;
+}
+
+.cyber-balance-card .actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.cyber-balance-card .actions a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0,229,255,0.2);
+  background: rgba(0,229,255,0.06);
+  color: #00e5ff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.cyber-balance-card .actions a:hover {
+  background: rgba(0,229,255,0.12);
+  box-shadow: 0 0 16px rgba(0,229,255,0.15);
+}
+
+.cyber-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .cyber-quick-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.cyber-quick-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(0,229,255,0.08);
+  color: #c7f9ff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.cyber-quick-grid a:hover {
+  border-color: rgba(0,229,255,0.2);
+  background: rgba(0,229,255,0.06);
+}
+
+.cyber-quick-grid a svg {
+  width: 28px;
+  height: 28px;
+  color: #00e5ff;
+}
+
+.cyber-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .cyber-stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.cyber-stat {
+  background: rgba(10,15,30,0.85);
+  border: 1px solid rgba(0,229,255,0.06);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.cyber-stat .label {
+  color: rgba(199,249,255,0.4);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cyber-stat .value {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #c7f9ff;
+  margin-top: 0.3rem;
+}
+
+.cyber-game-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(0,229,255,0.04);
+}
+
+.cyber-game-row:last-child { border-bottom: none; }
+
+.cyber-game-row .info p:first-child {
+  color: #c7f9ff;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.cyber-game-row .info p:last-child {
+  color: rgba(199,249,255,0.35);
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+.cyber-badge-status {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.cyber-badge-status.won {
+  background: rgba(69,255,154,0.1);
+  color: #45ff9a;
+  border: 1px solid rgba(69,255,154,0.25);
+}
+
+.cyber-badge-status.lost {
+  background: rgba(239,68,68,0.1);
+  color: #fca5a5;
+  border: 1px solid rgba(239,68,68,0.2);
+}
+
+.cyber-badge-status.playing {
+  background: rgba(0,229,255,0.1);
+  color: #00e5ff;
+  border: 1px solid rgba(0,229,255,0.2);
+}
+
+.cyber-link {
+  color: #00e5ff;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.cyber-link:hover {
+  color: #45ff9a;
+}

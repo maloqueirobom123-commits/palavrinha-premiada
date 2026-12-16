@@ -23,41 +23,54 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-600 to-accent-700 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="text-3xl font-bold text-white">Palavrinha <span className="text-accent-200">Premiada</span></Link>
-        </div>
+    <div className="cyber-auth">
+      <div className="cyber-auth-card">
+        <Link to="/" className="cyber-auth-logo">
+          <div className="cyber-auth-logo-icon">P</div>
+          <span>PALAVRINHA</span>
+        </Link>
 
-        <div className="card">
-          <h2 className="text-2xl font-bold text-center mb-2">Recuperar Senha</h2>
-          <p className="text-gray-600 text-center text-sm mb-6">Informe seu e-mail para receber as instrucoes de recuperacao.</p>
+        <h1 className="cyber-auth-title">Recuperar Senha</h1>
+        <p className="cyber-auth-subtitle">Informe seu e-mail para receber as instrucoes</p>
 
-          {sent ? (
-            <div className="text-center">
-              <div className="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-4 text-sm">
-                Se o e-mail estiver cadastrado, voce recebera as instrucoes de recuperacao.
-              </div>
-              <Link to="/login" className="text-primary-600 font-medium hover:text-primary-700">Voltar para o login</Link>
+        {sent ? (
+          <div style={{ textAlign: 'center' }}>
+            <div className="cyber-auth-success">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Se o e-mail estiver cadastrado, voce recebera as instrucoes de recuperacao.
             </div>
-          ) : (
-            <>
-              {error && <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg mb-4 text-sm">{error}</div>}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                  <input type="email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" required />
+            <Link to="/login" className="cyber-link">Voltar para o login</Link>
+          </div>
+        ) : (
+          <>
+            {error && (
+              <div className="cyber-auth-error">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                {error}
+              </div>
+            )}
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="cyber-field">
+                <label>E-mail</label>
+                <div className="cyber-input-wrap">
+                  <input
+                    type="email" className="cyber-input" value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="seu@email.com" required
+                  />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
                 </div>
-                <button type="submit" disabled={loading} className="btn-primary w-full">
-                  {loading ? 'Enviando...' : 'Enviar'}
-                </button>
-              </form>
-              <p className="text-center text-sm text-gray-600 mt-4">
-                <Link to="/login" className="text-primary-600 font-medium hover:text-primary-700">Voltar para o login</Link>
-              </p>
-            </>
-          )}
-        </div>
+              </div>
+              <button type="submit" disabled={loading} className="cyber-auth-btn">
+                {loading ? <div className="spinner" /> : null}
+                {loading ? 'Enviando...' : 'Enviar'}
+              </button>
+            </form>
+            <p className="cyber-auth-footer">
+              <Link to="/login">Voltar para o login</Link>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

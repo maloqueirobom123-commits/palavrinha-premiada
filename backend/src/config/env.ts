@@ -40,7 +40,13 @@ export const env = {
     apiKey: process.env.PAYMENT_API_KEY || '',
     apiSecret: process.env.PAYMENT_API_SECRET || '',
     webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || '',
-    apiUrl: process.env.PAYMENT_API_URL || '',
+    apiUrl: process.env.PAYMENT_API_URL || 'https://api.pixupbr.com',
+    pixup: {
+      clientId: process.env.PIXUP_CLIENT_ID || '',
+      clientSecret: process.env.PIXUP_CLIENT_SECRET || '',
+      baseUrl: process.env.PIXUP_BASE_URL || 'https://api.pixupbr.com',
+      webhookIp: process.env.PIXUP_WEBHOOK_IP || '185.193.127.186',
+    },
   },
 
   smtp: {

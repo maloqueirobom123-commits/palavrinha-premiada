@@ -16,13 +16,12 @@ interface GameSession {
   created_at: string;
 }
 
+const fmt = (v: number | string) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v));
+
 export default function GameHistory() {
   const [sessions, setSessions] = useState<GameSession[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
-  const formatMoney = (v: number | string) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v));
 
   const fetchHistory = async (p: number = 1) => {
     try {
@@ -35,58 +34,44 @@ export default function GameHistory() {
 
   useEffect(() => { fetchHistory(); }, []);
 
-  const statusInfo = (s: string) => {
-    const map: Record<string, { badge: string; label: string; icon: string }> = {
-      won: { badge: 'bg-green-100 text-green-800', label: 'Vitória', icon: '🏆' },
-      lost: { badge: 'bg-red-100 text-red-800', label: 'Derrota', icon: '❌' },
-      playing: { badge: 'bg-blue-100 text-blue-800', label: 'Jogando', icon: '🎮' },
-      abandoned: { badge: 'bg-gray-100 text-gray-600', label: 'Abandonado', icon: '🚪' },
-      expired: { badge: 'bg-orange-100 text-orange-800', label: 'Expirado', icon: '⏰' },
-    };
-    return map[s] || { badge: 'bg-gray-100 text-gray-600', label: s, icon: '❓' };
-  };
-
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Histórico de Partidas</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '1.35rem', color: '#f5f8ff', margin: 0 }}>Historico de Partidas</h1>
 
-      <div className="card">
+      <div className="cyber-card">
         {sessions.length === 0 ? (
-          <p className="text-gray-400 text-center py-8">Nenhuma partida encontrada</p>
+          <p style={{ textAlign: 'center', color: 'rgba(199,249,255,0.4)', padding: '2rem 0' }}>Nenhuma partida encontrada</p>
         ) : (
           <>
-            <div className="space-y-3">
-              {sessions.map((s) => {
-                const info = statusInfo(s.status);
-                return (
-                  <div key={s.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{info.icon}</span>
-                      <div>
-                        <p className="font-medium text-gray-900">{s.game_name}</p>
-                        <p className="text-xs text-gray-500">
-                          {s.attempts_count}/{s.max_attempts} tentativas
-                          {s.time_spent_seconds > 0 && ` · ${Math.floor(s.time_spent_seconds / 60)}m${s.time_spent_seconds % 60}s`}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${info.badge}`}>{info.label}</span>
-                      <div className="mt-1 space-y-0.5">
-                        {s.score > 0 && <p className="text-xs text-gray-500">{s.score} pts</p>}
-                        {Number(s.prize_amount) > 0 && <p className="text-xs text-green-600 font-medium">{formatMoney(s.prize_amount)}</p>}
-                      </div>
-                      <p className="text-xs text-gray-400 mt-1">{new Date(s.created_at).toLocaleDateString('pt-BR')}</p>
-                    </div>
+            {sessions.map((s) => (
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.85rem 0', borderBottom: '1px solid rgba(0,229,255,0.04)', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                  <span style={{ fontSize: '1.5rem', flexShrink: 0 }}>
+                    {s.status === 'won' ? '\u{1F3C6}' : s.status === 'lost' ? '\u{274C}' : s.status === 'playing' ? '\u{1F3AE}' : '\u{23F0}'}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ color: '#c7f9ff', fontWeight: 600, fontSize: '0.88rem', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.game_name}</p>
+                    <p style={{ color: 'rgba(199,249,255,0.35)', fontSize: '0.72rem', margin: '0.1rem 0 0' }}>
+                      {s.attempts_count}/{s.max_attempts} tentativas
+                      {s.time_spent_seconds > 0 && ` \u00B7 ${Math.floor(s.time_spent_seconds / 60)}m${s.time_spent_seconds % 60}s`}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  <span className={`cyber-badge-status ${s.status === 'won' ? 'won' : s.status === 'lost' ? 'lost' : 'playing'}`}>
+                    {s.status === 'won' ? 'Vitoria' : s.status === 'lost' ? 'Derrota' : s.status === 'playing' ? 'Jogando' : s.status === 'abandoned' ? 'Abandonado' : s.status}
+                  </span>
+                  {s.score > 0 && <p style={{ color: 'rgba(199,249,255,0.4)', fontSize: '0.7rem', margin: '0.15rem 0 0' }}>{s.score} pts</p>}
+                  {Number(s.prize_amount) > 0 && <p style={{ color: '#45ff9a', fontSize: '0.78rem', fontWeight: 600, margin: '0.1rem 0 0' }}>{fmt(s.prize_amount)}</p>}
+                  <p style={{ color: 'rgba(199,249,255,0.25)', fontSize: '0.65rem', margin: '0.1rem 0 0' }}>{new Date(s.created_at).toLocaleDateString('pt-BR')}</p>
+                </div>
+              </div>
+            ))}
             {totalPages > 1 && (
-              <div className="flex justify-center gap-2 mt-4">
-                <button onClick={() => fetchHistory(page - 1)} disabled={page <= 1} className="btn-secondary text-sm py-2 px-3 disabled:opacity-40">Anterior</button>
-                <span className="py-2 text-sm text-gray-500">{page} / {totalPages}</span>
-                <button onClick={() => fetchHistory(page + 1)} disabled={page >= totalPages} className="btn-secondary text-sm py-2 px-3 disabled:opacity-40">Próxima</button>
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', marginTop: '1rem' }}>
+                <button disabled={page <= 1} onClick={() => fetchHistory(page - 1)} style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.15)', borderRadius: 8, color: '#00e5ff', padding: '0.4rem 1rem', fontSize: '0.82rem', cursor: 'pointer', fontFamily: "'Chakra Petch', system-ui, sans-serif", opacity: page <= 1 ? 0.4 : 1 }}>Anterior</button>
+                <span style={{ color: 'rgba(199,249,255,0.5)', fontSize: '0.82rem' }}>{page} / {totalPages}</span>
+                <button disabled={page >= totalPages} onClick={() => fetchHistory(page + 1)} style={{ background: 'rgba(0,229,255,0.06)', border: '1px solid rgba(0,229,255,0.15)', borderRadius: 8, color: '#00e5ff', padding: '0.4rem 1rem', fontSize: '0.82rem', cursor: 'pointer', fontFamily: "'Chakra Petch', system-ui, sans-serif", opacity: page >= totalPages ? 0.4 : 1 }}>Proximo</button>
               </div>
             )}
           </>

@@ -3,6 +3,34 @@ import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 
+const fmt = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
+const HomeIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+const GameIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="10" r="1"/><circle cx="18" cy="13" r="1"/></svg>;
+const WalletIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="1" y="5" width="22" height="16" rx="2"/><path d="M1 10h22"/><circle cx="18" cy="15" r="1"/></svg>;
+const DepositIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M12 2v20M2 12l10 10 10-10"/></svg>;
+const WithdrawIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M12 22V2M2 12l10-10 10 10"/></svg>;
+const HistoryIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+const SupportIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>;
+const ProfileIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+const BellIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>;
+const LogoutIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
+const MenuIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>;
+const CloseIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+
+const navItems = [
+  { path: '/dashboard', label: 'Inicio', Icon: HomeIcon },
+  { path: '/play', label: 'Jogar', Icon: GameIcon },
+  { path: '/wallet', label: 'Carteira', Icon: WalletIcon },
+  { path: '/deposits', label: 'Depositos', Icon: DepositIcon },
+  { path: '/withdrawals', label: 'Saques', Icon: WithdrawIcon },
+  { path: '/history', label: 'Historico', Icon: HistoryIcon },
+  { path: '/support', label: 'Suporte', Icon: SupportIcon },
+  { path: '/profile', label: 'Perfil', Icon: ProfileIcon },
+];
+
+const bottomNavItems = [navItems[0], navItems[1], navItems[2], navItems[3], navItems[7]];
+
 export default function Layout() {
   const { user, wallet, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
@@ -16,133 +44,88 @@ export default function Layout() {
     }
   }, [user, location.pathname]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
-  const formatMoney = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-
-  const navItems = [
-    { path: '/dashboard', label: 'Inicio', icon: '🏠' },
-    { path: '/play', label: 'Jogar', icon: '🎮' },
-    { path: '/wallet', label: 'Carteira', icon: '💰' },
-    { path: '/deposits', label: 'Depósitos', icon: '📥' },
-    { path: '/withdrawals', label: 'Saques', icon: '📤' },
-    { path: '/history', label: 'Histórico', icon: '📋' },
-    { path: '/support', label: 'Suporte', icon: '💬' },
-    { path: '/profile', label: 'Perfil', icon: '👤' },
-  ];
+  const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-primary-600 to-accent-600 text-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/dashboard" className="flex items-center gap-2">
-              <span className="text-2xl font-bold tracking-tight">Palavrinha</span>
-              <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Premiada</span>
-            </Link>
+    <div className="cyber-layout">
+      <div className="cyber-layout-bg" />
 
-            <div className="hidden md:flex items-center gap-4">
-              {wallet && (
-                <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2">
-                  <span className="text-sm opacity-80">Saldo:</span>
-                  <span className="ml-2 font-bold">{formatMoney(wallet.balance)}</span>
-                </div>
-              )}
-              <Link to="/notifications" className="relative p-2 hover:bg-white/10 rounded-lg">
-                <span>🔔</span>
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{unreadCount}</span>
-                )}
-              </Link>
-              <button onClick={handleLogout} className="text-sm hover:bg-white/10 px-3 py-2 rounded-lg transition-colors">Sair</button>
+      {/* Top Bar */}
+      <header className="cyber-topbar">
+        <Link to="/dashboard" className="cyber-topbar-brand">
+          <div className="cyber-topbar-brand-icon">P</div>
+          <span>PALAVRINHA</span>
+        </Link>
+
+        <div className="cyber-topbar-right">
+          {wallet && (
+            <div className="cyber-balance-pill">
+              <span className="label">Saldo</span>
+              <span className="amount">{fmt(wallet.balance)}</span>
             </div>
+          )}
 
-            <button className="md:hidden p-2" onClick={() => setMenuOpen(!menuOpen)}>
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {menuOpen
-                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                }
-              </svg>
-            </button>
-          </div>
+          <Link to="/notifications" className="cyber-notif-btn" style={{ textDecoration: 'none' }}>
+            <BellIcon />
+            {unreadCount > 0 && <span className="cyber-notif-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          </Link>
+
+          <button onClick={handleLogout} className="cyber-logout-btn">Sair</button>
+
+          <button className="cyber-mobile-toggle" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-white/20">
-            {wallet && (
-              <div className="px-4 py-3 bg-white/5">
-                <span className="text-sm opacity-80">Saldo:</span>
-                <span className="ml-2 font-bold">{formatMoney(wallet.balance)}</span>
-              </div>
-            )}
-            <nav className="px-2 pb-3 space-y-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMenuOpen(false)}
-                  className={`block px-3 py-2 rounded-lg text-sm ${location.pathname === item.path ? 'bg-white/20' : 'hover:bg-white/10'}`}
-                >
-                  {item.icon} {item.label}
-                </Link>
-              ))}
-              <button onClick={handleLogout} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-white/10">🚪 Sair</button>
-            </nav>
-          </div>
-        )}
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <div className="flex gap-6">
-          {/* Desktop Sidebar */}
-          <aside className="hidden md:block w-56 shrink-0">
-            <nav className="card space-y-1 sticky top-24">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                    location.pathname === item.path
-                      ? 'bg-primary-50 text-primary-700'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <span>{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </aside>
+      {/* Mobile Menu */}
+      <div className={`cyber-mobile-menu ${menuOpen ? 'open' : ''}`}>
+        {wallet && (
+          <div className="balance-row">
+            Saldo: <strong>{fmt(wallet.balance)}</strong>
+          </div>
+        )}
+        {navItems.map((item) => (
+          <Link key={item.path} to={item.path} className={location.pathname === item.path ? 'active' : ''}>
+            <item.Icon /> {item.label}
+          </Link>
+        ))}
+        <Link to="/notifications" className={location.pathname === '/notifications' ? 'active' : ''}>
+          <BellIcon /> Notificacoes {unreadCount > 0 ? `(${unreadCount})` : ''}
+        </Link>
+        <button onClick={handleLogout}>
+          <LogoutIcon /> Sair
+        </button>
+      </div>
 
-          {/* Main Content */}
-          <main className="flex-1 min-w-0">
-            <Outlet />
-          </main>
-        </div>
+      {/* Body */}
+      <div className="cyber-layout-body">
+        {/* Desktop Sidebar */}
+        <aside className="cyber-sidebar">
+          {navItems.map((item) => (
+            <Link key={item.path} to={item.path} className={location.pathname === item.path ? 'active' : ''}>
+              <item.Icon />
+              {item.label}
+            </Link>
+          ))}
+        </aside>
+
+        {/* Main Content */}
+        <main className="cyber-main">
+          <Outlet />
+        </main>
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
-        <div className="flex justify-around py-2">
-          {[navItems[0], navItems[1], navItems[2], navItems[3], navItems[7]].map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex flex-col items-center py-1 px-3 text-xs ${
-                location.pathname === item.path ? 'text-primary-600' : 'text-gray-500'
-              }`}
-            >
-              <span className="text-lg">{item.icon}</span>
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </div>
+      <nav className="cyber-bottom-nav">
+        {bottomNavItems.map((item) => (
+          <Link key={item.path} to={item.path} className={location.pathname === item.path ? 'active' : ''}>
+            <item.Icon />
+            <span>{item.label}</span>
+          </Link>
+        ))}
       </nav>
     </div>
   );

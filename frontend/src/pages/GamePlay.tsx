@@ -44,7 +44,6 @@ export default function GamePlay() {
 
   const startTime = useRef(Date.now());
 
-  // Timer
   useEffect(() => {
     if (timeLimit <= 0 || gameStatus !== 'playing') return;
     const interval = setInterval(() => {
@@ -125,7 +124,6 @@ export default function GamePlay() {
     [gameStatus, currentGuess, wordLength, submitGuess]
   );
 
-  // Physical keyboard
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -145,7 +143,6 @@ export default function GamePlay() {
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
-  // Build grid rows
   const rows: Array<{ letters: Array<{ letter: string; status?: string }>; animate: boolean }> = [];
   for (let i = 0; i < maxAttempts; i++) {
     if (i < guesses.length) {
@@ -167,49 +164,80 @@ export default function GamePlay() {
     }
   }
 
-  const tileClass = (status?: string) => {
+  const tileStyle = (status?: string): React.CSSProperties => {
+    const base: React.CSSProperties = {
+      width: 'clamp(2.5rem, 12vw, 3.5rem)',
+      height: 'clamp(2.5rem, 12vw, 3.5rem)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: 'Orbitron, sans-serif',
+      fontWeight: 700,
+      fontSize: 'clamp(1rem, 4vw, 1.4rem)',
+      textTransform: 'uppercase',
+      borderRadius: '0.375rem',
+      transition: 'all .3s ease',
+      border: '2px solid',
+    };
     switch (status) {
-      case 'correct': return 'game-tile game-tile-correct';
-      case 'present': return 'game-tile game-tile-present';
-      case 'absent': return 'game-tile game-tile-absent';
-      case 'active': return 'game-tile game-tile-active';
-      default: return 'game-tile game-tile-empty';
+      case 'correct':
+        return { ...base, background: '#45ff9a', color: '#050611', borderColor: '#45ff9a', boxShadow: '0 0 10px rgba(69,255,154,.4)' };
+      case 'present':
+        return { ...base, background: '#fbbf24', color: '#050611', borderColor: '#fbbf24', boxShadow: '0 0 10px rgba(251,191,36,.3)' };
+      case 'absent':
+        return { ...base, background: '#1a1f35', color: '#4a5568', borderColor: '#2a3050' };
+      case 'active':
+        return { ...base, background: 'transparent', color: '#e6f1ff', borderColor: '#00e5ff', boxShadow: '0 0 8px rgba(0,229,255,.2)' };
+      default:
+        return { ...base, background: 'transparent', color: '#4a5568', borderColor: 'rgba(0,229,255,.15)' };
     }
   };
 
-  const keyClass = (key: string) => {
+  const keyStyle = (key: string): React.CSSProperties => {
     const st = keyboardState[key];
-    if (st === 'correct') return 'keyboard-key keyboard-key-correct';
-    if (st === 'present') return 'keyboard-key keyboard-key-present';
-    if (st === 'absent') return 'keyboard-key keyboard-key-absent';
-    return 'keyboard-key keyboard-key-default';
+    const base: React.CSSProperties = {
+      height: '2.8rem',
+      borderRadius: '0.375rem',
+      fontWeight: 600,
+      fontSize: '0.85rem',
+      fontFamily: 'Chakra Petch, sans-serif',
+      border: 'none',
+      cursor: 'pointer',
+      transition: 'all .15s ease',
+      textTransform: 'uppercase',
+    };
+    if (st === 'correct') return { ...base, background: '#45ff9a', color: '#050611' };
+    if (st === 'present') return { ...base, background: '#fbbf24', color: '#050611' };
+    if (st === 'absent') return { ...base, background: '#1a1f35', color: '#4a5568' };
+    return { ...base, background: 'rgba(0,229,255,.12)', color: '#ccd6f6' };
   };
 
   return (
-    <div className="max-w-lg mx-auto pb-8">
-      {/* Timer */}
+    <div style={{maxWidth:'30rem',margin:'0 auto',paddingBottom:'2rem'}}>
       {timeLimit > 0 && gameStatus === 'playing' && (
-        <div className={`text-center mb-4 text-2xl font-mono font-bold ${timer <= 10 ? 'text-red-500 animate-pulse' : 'text-gray-700'}`}>
+        <div style={{
+          textAlign:'center',marginBottom:'1rem',fontSize:'1.5rem',fontFamily:'Orbitron,sans-serif',fontWeight:700,
+          color: timer <= 10 ? '#ff4444' : '#00e5ff',
+          animation: timer <= 10 ? 'pulse 1s infinite' : 'none',
+        }}>
           {formatTime(timer)}
         </div>
       )}
 
-      {/* Error */}
       {error && (
-        <div className="bg-red-50 text-red-600 text-center px-4 py-2 rounded-lg mb-4 text-sm font-medium">
+        <div className="cyber-auth-error" style={{textAlign:'center',marginBottom:'1rem'}}>
           {error}
         </div>
       )}
 
-      {/* Grid */}
-      <div className="flex flex-col items-center gap-1.5 mb-6">
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'0.4rem',marginBottom:'1.5rem'}}>
         {rows.map((row, ri) => (
           <div
             key={ri}
-            className={`flex gap-1.5 ${row.animate ? 'animate-[shake_0.5s_ease-in-out]' : ''}`}
+            style={{display:'flex',gap:'0.4rem',animation: row.animate ? 'shake 0.5s ease-in-out' : 'none'}}
           >
             {row.letters.map((cell, ci) => (
-              <div key={ci} className={tileClass(cell.status)}>
+              <div key={ci} style={tileStyle(cell.status)}>
                 {cell.letter}
               </div>
             ))}
@@ -217,15 +245,19 @@ export default function GamePlay() {
         ))}
       </div>
 
-      {/* Keyboard */}
-      <div className="flex flex-col items-center gap-1.5">
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'0.35rem'}}>
         {KEYBOARD_ROWS.map((row, ri) => (
-          <div key={ri} className="flex gap-1">
+          <div key={ri} style={{display:'flex',gap:'0.25rem'}}>
             {row.map((key) => (
               <button
                 key={key}
                 onClick={() => handleKeyPress(key)}
-                className={`${keyClass(key)} ${key === 'ENTER' || key === '⌫' ? 'px-4 text-xs' : 'min-w-[2rem] sm:min-w-[2.5rem]'}`}
+                style={{
+                  ...keyStyle(key),
+                  ...(key === 'ENTER' || key === '⌫'
+                    ? {padding:'0 0.8rem',fontSize:'0.7rem',letterSpacing:'.05em'}
+                    : {minWidth:'clamp(1.8rem,8vw,2.5rem)'}),
+                }}
                 disabled={gameStatus !== 'playing'}
               >
                 {key}
@@ -235,54 +267,70 @@ export default function GamePlay() {
         ))}
       </div>
 
-      {/* Result Modal */}
       {gameStatus !== 'playing' && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+        <div style={{position:'fixed',inset:0,background:'rgba(5,6,17,.85)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:'1rem',backdropFilter:'blur(8px)'}}>
+          <div style={{
+            background:'linear-gradient(145deg,#0a0f1e,#111827)',
+            border:'1px solid rgba(0,229,255,.2)',
+            borderRadius:'1rem',
+            padding:'2rem',
+            maxWidth:'22rem',
+            width:'100%',
+            textAlign:'center',
+            boxShadow:'0 0 40px rgba(0,229,255,.1)',
+          }}>
             {gameStatus === 'won' ? (
               <>
-                <div className="text-5xl mb-4">🎉</div>
-                <h2 className="text-2xl font-bold text-green-600 mb-2">Parabéns!</h2>
-                <p className="text-gray-600 mb-1">Você acertou a palavra!</p>
-                <p className="text-3xl font-bold text-gray-900 mb-1">{revealedWord}</p>
-                <div className="bg-gray-50 rounded-lg p-4 my-4 space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Pontuação</span>
-                    <span className="font-bold">{score}</span>
+                <div style={{fontSize:'3rem',marginBottom:'0.75rem'}}>&#127881;</div>
+                <h2 style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.5rem',fontWeight:700,color:'#45ff9a',marginBottom:'0.5rem'}}>Parabens!</h2>
+                <p style={{color:'#8892b0',marginBottom:'0.25rem'}}>Voce acertou a palavra!</p>
+                <p style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.75rem',fontWeight:700,color:'#e6f1ff',marginBottom:'0.25rem'}}>{revealedWord}</p>
+                <div style={{background:'rgba(0,229,255,.06)',border:'1px solid rgba(0,229,255,.1)',borderRadius:'0.75rem',padding:'1rem',margin:'1rem 0'}}>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:'0.5rem'}}>
+                    <span style={{color:'#8892b0',fontSize:'0.875rem'}}>Pontuacao</span>
+                    <span style={{fontFamily:'Orbitron,sans-serif',fontWeight:700,color:'#e6f1ff'}}>{score}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Tentativas</span>
-                    <span className="font-bold">{guesses.length}/{maxAttempts}</span>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom: prizeAmount > 0 ? '0.5rem' : 0}}>
+                    <span style={{color:'#8892b0',fontSize:'0.875rem'}}>Tentativas</span>
+                    <span style={{fontFamily:'Orbitron,sans-serif',fontWeight:700,color:'#e6f1ff'}}>{guesses.length}/{maxAttempts}</span>
                   </div>
                   {prizeAmount > 0 && (
-                    <div className="flex justify-between text-green-600">
-                      <span className="font-medium">Prêmio</span>
-                      <span className="font-bold">{formatMoney(prizeAmount)}</span>
+                    <div style={{display:'flex',justifyContent:'space-between'}}>
+                      <span style={{color:'#45ff9a',fontWeight:600,fontSize:'0.875rem'}}>Premio</span>
+                      <span style={{fontFamily:'Orbitron,sans-serif',fontWeight:700,color:'#45ff9a'}}>{formatMoney(prizeAmount)}</span>
                     </div>
                   )}
                 </div>
               </>
             ) : gameStatus === 'expired' ? (
               <>
-                <div className="text-5xl mb-4">⏰</div>
-                <h2 className="text-2xl font-bold text-orange-600 mb-2">Tempo esgotado!</h2>
-                <p className="text-gray-600 mb-1">A palavra era:</p>
-                <p className="text-3xl font-bold text-gray-900 mb-4">{revealedWord}</p>
+                <div style={{fontSize:'3rem',marginBottom:'0.75rem'}}>&#9200;</div>
+                <h2 style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.5rem',fontWeight:700,color:'#fbbf24',marginBottom:'0.5rem'}}>Tempo esgotado!</h2>
+                <p style={{color:'#8892b0',marginBottom:'0.25rem'}}>A palavra era:</p>
+                <p style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.75rem',fontWeight:700,color:'#e6f1ff',marginBottom:'1rem'}}>{revealedWord}</p>
               </>
             ) : (
               <>
-                <div className="text-5xl mb-4">😔</div>
-                <h2 className="text-2xl font-bold text-red-600 mb-2">Não foi dessa vez!</h2>
-                <p className="text-gray-600 mb-1">A palavra era:</p>
-                <p className="text-3xl font-bold text-gray-900 mb-4">{revealedWord}</p>
+                <div style={{fontSize:'3rem',marginBottom:'0.75rem'}}>&#128532;</div>
+                <h2 style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.5rem',fontWeight:700,color:'#ff4444',marginBottom:'0.5rem'}}>Nao foi dessa vez!</h2>
+                <p style={{color:'#8892b0',marginBottom:'0.25rem'}}>A palavra era:</p>
+                <p style={{fontFamily:'Orbitron,sans-serif',fontSize:'1.75rem',fontWeight:700,color:'#e6f1ff',marginBottom:'1rem'}}>{revealedWord}</p>
               </>
             )}
 
-            <div className="flex gap-3 mt-4">
-              <button onClick={() => navigate('/play')} className="btn-primary flex-1">
+            <div style={{display:'flex',gap:'0.75rem',marginTop:'1rem'}}>
+              <button onClick={() => navigate('/play')} className="cyber-auth-btn" style={{flex:1,padding:'0.7rem 1rem'}}>
                 Jogar novamente
               </button>
-              <button onClick={() => navigate('/dashboard')} className="btn-secondary flex-1">
+              <button onClick={() => navigate('/dashboard')} style={{
+                flex:1,padding:'0.7rem 1rem',borderRadius:'0.5rem',
+                background:'transparent',border:'1px solid rgba(0,229,255,.3)',
+                color:'#00e5ff',fontFamily:'Chakra Petch,sans-serif',fontWeight:600,
+                cursor:'pointer',transition:'all .2s',fontSize:'0.875rem',
+              }}
+                onMouseEnter={e=>(e.currentTarget as HTMLElement).style.background='rgba(0,229,255,.1)'}
+                onMouseLeave={e=>(e.currentTarget as HTMLElement).style.background='transparent'}
+              >
                 Voltar
               </button>
             </div>
@@ -297,6 +345,10 @@ export default function GamePlay() {
           40% { transform: translateX(6px); }
           60% { transform: translateX(-4px); }
           80% { transform: translateX(4px); }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
         }
       `}</style>
     </div>

@@ -2,9 +2,24 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
+const EyeIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={18} height={18}>
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const EyeOffIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={18} height={18}>
+    <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
+    <line x1="1" y1="1" x2="23" y2="23" />
+  </svg>
+);
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -25,58 +40,68 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-600 to-accent-700 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="text-3xl font-bold text-white">Palavrinha <span className="text-accent-200">Premiada</span></Link>
-        </div>
+    <div className="cyber-auth">
+      <div className="cyber-auth-card">
+        <Link to="/" className="cyber-auth-logo">
+          <div className="cyber-auth-logo-icon">P</div>
+          <span>PALAVRINHA</span>
+        </Link>
 
-        <div className="card">
-          <h2 className="text-2xl font-bold text-center mb-6">Entrar</h2>
+        <h1 className="cyber-auth-title">Entrar</h1>
+        <p className="cyber-auth-subtitle">Acesse sua conta para jogar</p>
 
-          {error && (
-            <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg mb-4 text-sm">{error}</div>
-          )}
+        {error && (
+          <div className="cyber-auth-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            {error}
+          </div>
+        )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="cyber-field">
+            <label>E-mail</label>
+            <div className="cyber-input-wrap">
               <input
-                type="email"
-                className="input-field"
-                value={email}
+                type="email" name="email" className="cyber-input" value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="seu@email.com"
-                required
+                placeholder="seu@email.com" autoComplete="email" required
               />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
             </div>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+          <div className="cyber-field">
+            <label>Senha</label>
+            <div className="cyber-input-wrap">
               <input
-                type="password"
-                className="input-field"
-                value={password}
+                type={showPw ? 'text' : 'password'} name="password" className="cyber-input" value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Sua senha"
-                required
+                placeholder="Sua senha" autoComplete="current-password" required
               />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <button type="button" className="cyber-toggle-pw" onClick={() => setShowPw(!showPw)} tabIndex={-1}>
+                {showPw ? <EyeOffIcon /> : <EyeIcon />}
+              </button>
             </div>
+          </div>
 
-            <div className="flex justify-end">
-              <Link to="/forgot-password" className="text-sm text-primary-600 hover:text-primary-700">Esqueceu a senha?</Link>
-            </div>
+          <div style={{ textAlign: 'right', marginBottom: '1rem' }}>
+            <Link to="/forgot-password" style={{ color: 'rgba(199,249,255,0.5)', fontSize: '0.82rem', textDecoration: 'none', transition: 'color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = '#00e5ff')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(199,249,255,0.5)')}>
+              Esqueceu a senha?
+            </Link>
+          </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? 'Entrando...' : 'Entrar'}
-            </button>
-          </form>
+          <button type="submit" disabled={loading} className="cyber-auth-btn">
+            {loading ? <div className="spinner" /> : null}
+            {loading ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
 
-          <p className="text-center text-sm text-gray-600 mt-6">
-            Nao tem uma conta?{' '}
-            <Link to="/register" className="text-primary-600 font-medium hover:text-primary-700">Cadastre-se</Link>
-          </p>
-        </div>
+        <p className="cyber-auth-footer">
+          Nao tem uma conta? <Link to="/register">Cadastre-se</Link>
+        </p>
       </div>
     </div>
   );
