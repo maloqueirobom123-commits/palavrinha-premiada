@@ -28,15 +28,15 @@ router.post('/register', async (req, res, next) => {
         if (password.length < 8) {
             throw new errors_1.ValidationError('A senha deve ter no mínimo 8 caracteres');
         }
-        if (!cpf) {
-            throw new errors_1.ValidationError('CPF é obrigatório');
-        }
-        const cpfClean = cpf.replace(/\D/g, '');
-        if (cpfClean.length !== 11) {
-            throw new errors_1.ValidationError('CPF deve ter exatamente 11 dígitos');
-        }
-        if (!(0, helpers_1.isValidCPF)(cpf)) {
-            throw new errors_1.ValidationError('CPF inválido');
+        let cpfClean = null;
+        if (cpf) {
+            cpfClean = cpf.replace(/\D/g, '');
+            if (cpfClean.length !== 11) {
+                throw new errors_1.ValidationError('CPF deve ter exatamente 11 dígitos');
+            }
+            if (!(0, helpers_1.isValidCPF)(cpf)) {
+                throw new errors_1.ValidationError('CPF inválido');
+            }
         }
         if (!phone) {
             throw new errors_1.ValidationError('Telefone é obrigatório');
@@ -52,9 +52,11 @@ router.post('/register', async (req, res, next) => {
         if (existing.length > 0) {
             throw new errors_1.ConflictError('Este e-mail já está cadastrado');
         }
-        const { rows: cpfExisting } = await database_1.default.query('SELECT id FROM users WHERE cpf = $1', [cpfClean]);
-        if (cpfExisting.length > 0) {
-            throw new errors_1.ConflictError('Este CPF já está cadastrado');
+        if (cpfClean) {
+            const { rows: cpfExisting } = await database_1.default.query('SELECT id FROM users WHERE cpf = $1', [cpfClean]);
+            if (cpfExisting.length > 0) {
+                throw new errors_1.ConflictError('Este CPF já está cadastrado');
+            }
         }
         const { rows: phoneExisting } = await database_1.default.query('SELECT id FROM users WHERE phone = $1', [phoneClean]);
         if (phoneExisting.length > 0) {
@@ -63,7 +65,7 @@ router.post('/register', async (req, res, next) => {
         const passwordHash = await bcrypt_1.default.hash(password, env_1.env.bcryptRounds);
         const verificationToken = (0, helpers_1.generateToken)();
         const { rows: [user] } = await database_1.default.query(`INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, cpf, status, created_at`, [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean, verificationToken]);
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, cpf, status, created_at`, [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean || null, verificationToken]);
         await (0, walletService_1.getOrCreateWallet)(user.id);
         const token = jsonwebtoken_1.default.sign({ id: user.id, email: user.email, name: user.name, type: 'user' }, env_1.env.jwt.secret, { expiresIn: env_1.env.jwt.expiresIn });
         await (0, auditService_1.logAudit)({

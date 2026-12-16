@@ -2,34 +2,11 @@ import React, { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
-function formatCPF(value: string): string {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
-  if (digits.length <= 3) return digits;
-  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
-  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
-  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
-}
-
 function formatPhone(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 11);
   if (digits.length <= 2) return digits.length ? `(${digits}` : '';
   if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-}
-
-function isValidCPF(cpf: string): boolean {
-  const digits = cpf.replace(/\D/g, '');
-  if (digits.length !== 11 || /^(\d)\1+$/.test(digits)) return false;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) sum += parseInt(digits[i]) * (10 - i);
-  let rest = (sum * 10) % 11;
-  if (rest === 10) rest = 0;
-  if (rest !== parseInt(digits[9])) return false;
-  sum = 0;
-  for (let i = 0; i < 10; i++) sum += parseInt(digits[i]) * (11 - i);
-  rest = (sum * 10) % 11;
-  if (rest === 10) rest = 0;
-  return rest === parseInt(digits[10]);
 }
 
 function getPasswordStrength(pw: string): number {
@@ -57,7 +34,7 @@ const EyeOffIcon = () => (
 );
 
 export default function Register() {
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '', cpf: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '' });
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -68,9 +45,7 @@ export default function Register() {
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    if (name === 'cpf') {
-      setForm(f => ({ ...f, cpf: formatCPF(value) }));
-    } else if (name === 'phone') {
+    if (name === 'phone') {
       setForm(f => ({ ...f, phone: formatPhone(value) }));
     } else {
       setForm(f => ({ ...f, [name]: value }));
@@ -79,25 +54,21 @@ export default function Register() {
 
   const handleBlur = (name: string) => setTouched(t => ({ ...t, [name]: true }));
 
-  const cpfDigits = form.cpf.replace(/\D/g, '');
   const phoneDigits = form.phone.replace(/\D/g, '');
-  const cpfValid = cpfDigits.length === 11 && isValidCPF(form.cpf);
-  const cpfError = touched.cpf && cpfDigits.length > 0 && !cpfValid;
   const phoneValid = phoneDigits.length === 11;
   const phoneError = touched.phone && phoneDigits.length > 0 && !phoneValid;
   const pwStrength = getPasswordStrength(form.password);
   const pwMatch = form.confirmPassword.length > 0 && form.password === form.confirmPassword;
   const pwMismatch = touched.confirmPassword && form.confirmPassword.length > 0 && !pwMatch;
 
-  const canSubmit = form.name && form.email && form.password.length >= 8 && pwMatch && cpfValid && phoneValid;
+  const canSubmit = form.name && form.email && form.password.length >= 8 && pwMatch && phoneValid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setTouched({ name: true, email: true, password: true, confirmPassword: true, phone: true, cpf: true });
+    setTouched({ name: true, email: true, password: true, confirmPassword: true, phone: true });
 
     if (!canSubmit) {
-      if (!cpfValid) { setError('CPF invalido. Digite os 11 digitos corretamente.'); return; }
       if (!phoneValid) { setError('Telefone invalido. Digite os 11 digitos (DDD + numero).'); return; }
       if (!pwMatch) { setError('As senhas nao coincidem.'); return; }
       if (form.password.length < 8) { setError('A senha deve ter no minimo 8 caracteres.'); return; }
@@ -111,7 +82,6 @@ export default function Register() {
         email: form.email,
         password: form.password,
         phone: phoneDigits,
-        cpf: cpfDigits,
       });
       navigate('/dashboard');
     } catch (err: any) {
@@ -166,37 +136,20 @@ export default function Register() {
             </div>
           </div>
 
-          {/* CPF + Telefone */}
-          <div className="cyber-row">
-            <div className="cyber-field">
-              <label>CPF <span className="required">*</span></label>
-              <div className="cyber-input-wrap">
-                <input
-                  type="text" name="cpf" inputMode="numeric"
-                  className={`cyber-input ${cpfError ? 'has-error' : cpfValid ? 'is-valid' : ''}`}
-                  value={form.cpf} onChange={handleChange} onBlur={() => handleBlur('cpf')}
-                  placeholder="000.000.000-00" autoComplete="off"
-                />
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="12" y2="13"/></svg>
-              </div>
-              {cpfError && <p className="cyber-field-error">CPF invalido</p>}
-              {!cpfError && cpfDigits.length > 0 && cpfDigits.length < 11 && <p className="cyber-field-hint">{cpfDigits.length}/11 digitos</p>}
+          {/* Telefone */}
+          <div className="cyber-field">
+            <label>Telefone <span className="required">*</span></label>
+            <div className="cyber-input-wrap">
+              <input
+                type="tel" name="phone" inputMode="numeric"
+                className={`cyber-input ${phoneError ? 'has-error' : phoneValid ? 'is-valid' : ''}`}
+                value={form.phone} onChange={handleChange} onBlur={() => handleBlur('phone')}
+                placeholder="(00) 00000-0000" autoComplete="tel"
+              />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
             </div>
-
-            <div className="cyber-field">
-              <label>Telefone <span className="required">*</span></label>
-              <div className="cyber-input-wrap">
-                <input
-                  type="tel" name="phone" inputMode="numeric"
-                  className={`cyber-input ${phoneError ? 'has-error' : phoneValid ? 'is-valid' : ''}`}
-                  value={form.phone} onChange={handleChange} onBlur={() => handleBlur('phone')}
-                  placeholder="(00) 00000-0000" autoComplete="tel"
-                />
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
-              </div>
-              {phoneError && <p className="cyber-field-error">Digite 11 digitos (DDD + numero)</p>}
-              {!phoneError && phoneDigits.length > 0 && phoneDigits.length < 11 && <p className="cyber-field-hint">{phoneDigits.length}/11 digitos</p>}
-            </div>
+            {phoneError && <p className="cyber-field-error">Digite 11 digitos (DDD + numero)</p>}
+            {!phoneError && phoneDigits.length > 0 && phoneDigits.length < 11 && <p className="cyber-field-hint">{phoneDigits.length}/11 digitos</p>}
           </div>
 
           {/* Senha */}
