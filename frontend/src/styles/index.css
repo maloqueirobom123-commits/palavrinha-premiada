@@ -720,7 +720,7 @@
   align-items: center;
 }
 
-.cyber-input-wrap svg {
+.cyber-input-wrap > svg {
   position: absolute;
   left: 0.85rem;
   color: rgba(199,249,255,0.3);
@@ -728,10 +728,10 @@
   height: 18px;
   pointer-events: none;
   transition: color 0.2s;
+  z-index: 1;
 }
 
-.cyber-input-wrap input:focus ~ svg,
-.cyber-input-wrap input:focus + svg {
+.cyber-input-wrap input:focus ~ svg:not(.cyber-toggle-pw svg) {
   color: #00e5ff;
 }
 
@@ -777,6 +777,13 @@
   margin-top: 0.3rem;
 }
 
+.cyber-input-wrap .cyber-toggle-pw ~ input,
+.cyber-input-wrap input[type="password"],
+.cyber-input-wrap input[name="password"],
+.cyber-input-wrap input[name="confirmPassword"] {
+  padding-right: 2.8rem;
+}
+
 .cyber-toggle-pw {
   position: absolute;
   right: 0.75rem;
@@ -786,6 +793,7 @@
   cursor: pointer;
   padding: 0.25rem;
   display: flex;
+  z-index: 2;
   align-items: center;
   transition: color 0.2s;
 }
