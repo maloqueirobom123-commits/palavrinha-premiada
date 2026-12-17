@@ -125,12 +125,12 @@ export default function Register() {
 
           {/* Usuario */}
           <div className="cyber-field">
-            <label>Usuario <span className="required">*</span></label>
+            <label>Usuário <span className="required">*</span></label>
             <div className="cyber-input-wrap">
               <input
                 type="email" name="email" className="cyber-input" value={form.email}
                 onChange={handleChange} onBlur={() => handleBlur('email')}
-                placeholder="usuario" autoComplete="email"
+                placeholder="usuário" autoComplete="email"
               />
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
