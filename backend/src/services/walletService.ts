@@ -35,12 +35,12 @@ export async function getBalance(userId: string): Promise<{ balance: number; bon
   };
 }
 
-export async function creditWallet(params: WalletTransactionParams): Promise<any> {
+export async function creditWallet(params: WalletTransactionParams, existingClient?: PoolClient): Promise<any> {
   if (params.amount <= 0) {
     throw new ValidationError('Valor deve ser positivo');
   }
 
-  return db.transaction(async (client) => {
+  const run = async (client: PoolClient) => {
     const { rows: [wallet] } = await client.query(
       'SELECT * FROM wallets WHERE user_id = $1 FOR UPDATE',
       [params.userId]
@@ -67,7 +67,10 @@ export async function creditWallet(params: WalletTransactionParams): Promise<any
     );
 
     return { wallet: { ...wallet, balance: balanceAfter }, transaction };
-  });
+  };
+
+  if (existingClient) return run(existingClient);
+  return db.transaction(run);
 }
 
 export async function debitWallet(params: WalletTransactionParams): Promise<any> {

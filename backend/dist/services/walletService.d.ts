@@ -12,7 +12,7 @@ export declare function getBalance(userId: string): Promise<{
     balance: number;
     bonusBalance: number;
 }>;
-export declare function creditWallet(params: WalletTransactionParams): Promise<any>;
+export declare function creditWallet(params: WalletTransactionParams, existingClient?: PoolClient): Promise<any>;
 export declare function debitWallet(params: WalletTransactionParams): Promise<any>;
 export declare function getWalletHistory(userId: string, page?: number, limit?: number, type?: string): Promise<{
     transactions: any[];

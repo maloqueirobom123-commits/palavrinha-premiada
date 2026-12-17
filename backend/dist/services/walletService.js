@@ -25,11 +25,11 @@ async function getBalance(userId) {
         bonusBalance: parseFloat(wallet.bonus_balance),
     };
 }
-async function creditWallet(params) {
+async function creditWallet(params, existingClient) {
     if (params.amount <= 0) {
         throw new errors_1.ValidationError('Valor deve ser positivo');
     }
-    return database_1.default.transaction(async (client) => {
+    const run = async (client) => {
         const { rows: [wallet] } = await client.query('SELECT * FROM wallets WHERE user_id = $1 FOR UPDATE', [params.userId]);
         if (!wallet) {
             throw new errors_1.AppError('Carteira não encontrada', 404);
@@ -42,7 +42,10 @@ async function creditWallet(params) {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`, [wallet.id, params.userId, params.type, params.amount, balanceBefore, balanceAfter,
             params.referenceType || null, params.referenceId || null, params.description || null]);
         return { wallet: { ...wallet, balance: balanceAfter }, transaction };
-    });
+    };
+    if (existingClient)
+        return run(existingClient);
+    return database_1.default.transaction(run);
 }
 async function debitWallet(params) {
     if (params.amount <= 0) {

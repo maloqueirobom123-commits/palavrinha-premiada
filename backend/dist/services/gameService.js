@@ -166,7 +166,7 @@ async function submitGuess(userId, sessionId, guess) {
                         referenceType: 'game_session',
                         referenceId: sessionId,
                         description: `Prêmio: ${session.game_name}`,
-                    });
+                    }, client);
                     await client.query(`INSERT INTO prizes (game_session_id, user_id, amount, prize_type, status, credited_at)
              VALUES ($1, $2, $3, 'game_win', 'credited', NOW())`, [sessionId, userId, prizeAmount]);
                     await client.query(`INSERT INTO transactions (user_id, type, amount, status, reference_type, reference_id, description)

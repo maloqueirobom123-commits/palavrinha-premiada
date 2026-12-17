@@ -81,9 +81,9 @@ app.use((err, _req, res, _next) => {
             code: err.code,
         });
     }
-    console.error('Unhandled error:', err);
+    console.error('Unhandled error:', err.message, err.stack);
     res.status(500).json({
-        error: 'Erro interno do servidor',
+        error: err.message || 'Erro interno do servidor',
         code: 'INTERNAL_ERROR',
     });
 });
