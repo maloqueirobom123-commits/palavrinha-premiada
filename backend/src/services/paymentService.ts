@@ -106,7 +106,8 @@ export async function createPixCharge(amount: number, description: string, exter
   console.log('[PixUp] Webhook URL:', webhookUrl);
 
   const cashinBody = {
-    amount: Math.round(amount * 100),
+    amount: amount,
+    currency: 'BRL',
     external_id: externalRef,
     postback_url: webhookUrl,
     description: description,

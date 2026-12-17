@@ -22,12 +22,6 @@ router.post('/', authenticateUser, async (req: Request, res: Response, next: Nex
     if (amount < minDeposit) throw new ValidationError(`Valor mínimo de depósito: R$ ${minDeposit.toFixed(2)}`);
     if (amount > maxDeposit) throw new ValidationError(`Valor máximo de depósito: R$ ${maxDeposit.toFixed(2)}`);
 
-    const { rows: [pending] } = await db.query(
-      "SELECT id FROM deposits WHERE user_id = $1 AND status = 'pending' AND pix_expiration > NOW()",
-      [userId]
-    );
-    if (pending) throw new ValidationError('Você já possui um depósito pendente. Aguarde ou cancele antes de criar outro.');
-
     const charge = await createPixCharge(amount, 'Depósito Palavrinha Premiada', userId);
 
     const { rows: [deposit] } = await db.query(
