@@ -10,9 +10,8 @@ const env_1 = require("../../config/env");
 const database_1 = __importDefault(require("../../config/database"));
 const errors_1 = require("../../utils/errors");
 const auditService_1 = require("../../services/auditService");
-const rateLimiter_1 = require("../../middleware/rateLimiter");
 const router = (0, express_1.Router)();
-router.post('/login', rateLimiter_1.loginLimiter, async (req, res, next) => {
+router.post('/login', async (req, res, next) => {
     try {
         const { email, password } = req.body;
         if (!email || !password)

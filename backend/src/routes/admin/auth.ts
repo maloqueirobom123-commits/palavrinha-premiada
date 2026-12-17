@@ -5,11 +5,10 @@ import { env } from '../../config/env';
 import db from '../../config/database';
 import { ValidationError, AuthenticationError } from '../../utils/errors';
 import { logAudit } from '../../services/auditService';
-import { loginLimiter } from '../../middleware/rateLimiter';
 
 const router = Router();
 
-router.post('/login', loginLimiter, async (req: Request, res: Response, next: NextFunction) => {
+router.post('/login', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) throw new ValidationError('E-mail e senha são obrigatórios');
