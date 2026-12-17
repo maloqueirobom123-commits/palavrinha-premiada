@@ -91,17 +91,19 @@ export default function Play() {
 
             {/* Mini Board Preview */}
             <div className="play-preview-board">
-              <div className="play-preview-grid">
-                {Array.from({ length: 35 }).map((_, i) => (
-                  <div key={i} className="play-preview-cell-bg" />
-                ))}
-              </div>
-              <div className="play-preview-word">
-                {DEMO_LETTERS.map((letter, i) => (
-                  <div key={i} className={`play-preview-tile ${letter === null ? 'missing' : 'filled'}`}>
-                    {letter || ''}
-                  </div>
-                ))}
+              <div className="play-preview-inner">
+                <div className="play-preview-grid">
+                  {Array.from({ length: 35 }).map((_, i) => (
+                    <div key={i} className="play-preview-cell-bg" />
+                  ))}
+                </div>
+                <div className="play-preview-word">
+                  {DEMO_LETTERS.map((letter, i) => (
+                    <div key={i} className={`play-preview-tile ${letter === null ? 'missing' : 'filled'}`}>
+                      {letter || ''}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -301,11 +303,18 @@ export default function Play() {
           mask-composite: exclude;
           pointer-events: none;
         }
+        .play-preview-inner {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
         .play-preview-grid {
           display: grid;
           grid-template-columns: repeat(7, 1fr);
           gap: 3px;
           opacity: 0.25;
+          width: 100%;
         }
         .play-preview-cell-bg {
           aspect-ratio: 1;
@@ -315,9 +324,6 @@ export default function Play() {
         }
         .play-preview-word {
           position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
           display: flex;
           justify-content: center;
           gap: 5px;
