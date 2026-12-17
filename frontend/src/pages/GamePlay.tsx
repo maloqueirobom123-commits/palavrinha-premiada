@@ -59,37 +59,14 @@ export default function GamePlay() {
   const [missingColor] = useState(() => MISSING_COLORS[Math.floor(Math.random() * MISSING_COLORS.length)]);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const gameStatusRef = useRef(gameStatus);
+  const loadingRef = useRef(loading);
+  gameStatusRef.current = gameStatus;
+  loadingRef.current = loading;
 
-  const startTimer = useCallback(() => {
-    setTimer(timePerWord.current);
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setTimer(prev => {
-        if (prev <= 1) {
-          if (timerRef.current) clearInterval(timerRef.current);
-          handleTimeUp();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    if (gameStatus === 'playing' && wordData) {
-      startTimer();
-    }
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [currentWordIdx, gameStatus]);
-
-  const handleTimeUp = useCallback(() => {
-    if (gameStatus !== 'playing') return;
-    submitAnswer('');
-  }, [gameStatus]);
-
-  const submitAnswer = async (letter: string) => {
-    if (loading || gameStatus !== 'playing') return;
-    if (timerRef.current) clearInterval(timerRef.current);
+  const submitAnswer = useCallback(async (letter: string) => {
+    if (loadingRef.current || gameStatusRef.current !== 'playing') return;
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
 
     setLoading(true);
     setSelectedOption(letter || null);
@@ -127,11 +104,33 @@ export default function GamePlay() {
         }, 2000);
       }
     } catch (err: any) {
-      console.error(err);
+      console.error('[GamePlay] guess error:', err?.response?.data || err.message);
+      setGameStatus('playing');
     } finally {
       setLoading(false);
     }
-  };
+  }, [sessionId, refreshUser]);
+
+  const submitAnswerRef = useRef(submitAnswer);
+  submitAnswerRef.current = submitAnswer;
+
+  useEffect(() => {
+    if (gameStatus === 'playing' && wordData) {
+      setTimer(timePerWord.current);
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = setInterval(() => {
+        setTimer(prev => {
+          if (prev <= 1) {
+            if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+            submitAnswerRef.current('');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; } };
+  }, [currentWordIdx, gameStatus]);
 
   const timerProgress = (timer / timePerWord.current) * 360;
   const timerColor = timer <= 3 ? '#ff4444' : timer <= 5 ? '#fbbf24' : '#00e5ff';
