@@ -16,7 +16,7 @@ router.post('/', authenticateUser, async (req: Request, res: Response, next: Nex
 
     const { rows: [minSetting] } = await db.query("SELECT setting_value FROM game_settings WHERE setting_key = 'min_deposit'");
     const { rows: [maxSetting] } = await db.query("SELECT setting_value FROM game_settings WHERE setting_key = 'max_deposit'");
-    const minDeposit = minSetting ? parseFloat(minSetting.setting_value) : 10;
+    const minDeposit = minSetting ? parseFloat(minSetting.setting_value) : 20;
     const maxDeposit = maxSetting ? parseFloat(maxSetting.setting_value) : 5000;
 
     if (amount < minDeposit) throw new ValidationError(`Valor mínimo de depósito: R$ ${minDeposit.toFixed(2)}`);

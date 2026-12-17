@@ -65,8 +65,8 @@ async function createPixCharge(amount, description, externalRef) {
         const externalId = `sandbox_${Date.now()}_${Math.random().toString(36).substring(7)}`;
         return {
             externalId,
-            qrCode: `sandbox-qr-${externalId}`,
-            copyPaste: `sandbox-pix-${externalId}`,
+            qrCode: `00020101021226580014br.gov.bcb.pix0136sandbox-${externalId}5204000053039865802BR5913Sandbox Test6008Brasilia62070503***6304ABCD`,
+            copyPaste: `00020101021226580014br.gov.bcb.pix0136sandbox-${externalId}5204000053039865802BR5913Sandbox Test6008Brasilia62070503***6304ABCD`,
             expiresAt: new Date(Date.now() + 30 * 60 * 1000),
         };
     }
@@ -80,20 +80,24 @@ async function createPixCharge(amount, description, externalRef) {
             amount: amount,
             currency: 'BRL',
             external_id: externalRef,
-            payer: {},
             postback_url: `${appUrl}/api/webhooks/pixup`,
+            description: description,
         }),
     });
     if (!response.ok) {
         const error = await response.text();
+        console.error('PixUp cashin error:', response.status, error);
         throw new Error(`PixUp cashin failed: ${response.status} ${error}`);
     }
-    const data = await response.json();
+    const responseData = await response.json();
+    const txData = responseData.data || responseData;
+    const paymentInfo = txData.payment_info || {};
+    const pixPayload = paymentInfo.qrcode || txData.qrcode || txData.qr_code || '';
     return {
-        externalId: data.transaction_id || data.id || externalRef,
-        qrCode: data.qr_code || data.qrcode || '',
-        copyPaste: data.pix_copy_paste || data.copy_paste || data.qr_code_text || '',
-        expiresAt: new Date(data.expires_at || Date.now() + 30 * 60 * 1000),
+        externalId: txData.transaction_id || txData.id || externalRef,
+        qrCode: pixPayload,
+        copyPaste: pixPayload,
+        expiresAt: new Date(paymentInfo.expires_at || txData.expires_at || Date.now() + 60 * 60 * 1000),
     };
 }
 async function processPixTransfer(amount, pixKey, pixKeyType, description) {
@@ -120,9 +124,10 @@ async function processPixTransfer(amount, pixKey, pixKeyType, description) {
         const error = await response.text();
         throw new Error(`PixUp cashout failed: ${response.status} ${error}`);
     }
-    const data = await response.json();
+    const responseData = await response.json();
+    const txData = responseData.data || responseData;
     return {
-        externalId: data.transaction_id || data.id,
+        externalId: txData.transaction_id || txData.id,
         status: 'processing',
     };
 }

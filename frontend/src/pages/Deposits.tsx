@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import QRCode from 'qrcode';
 import api from '../services/api';
 
 interface Deposit {
@@ -14,7 +15,7 @@ interface Deposit {
 
 const fmt = (v: number | string) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v));
 
-const QUICK_VALUES = [10, 20, 50, 100, 200, 500];
+const QUICK_VALUES = [20, 50, 100, 200, 500, 1000];
 
 const statusStyles: Record<string, { bg: string; border: string; color: string; label: string }> = {
   pending: { bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.25)', color: '#f59e0b', label: 'Pendente' },
@@ -34,6 +35,28 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
+function PixQrImage({ payload }: { payload: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!payload) return;
+    QRCode.toDataURL(payload, { width: 280, margin: 2, color: { dark: '#000000', light: '#ffffff' } })
+      .then(setSrc)
+      .catch(() => setSrc(''));
+  }, [payload]);
+
+  if (!src) return null;
+  return (
+    <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+      <div style={{ display: 'inline-block', background: '#fff', padding: 12, borderRadius: 14, boxShadow: '0 0 30px rgba(0,229,255,0.15)' }}>
+        <img src={src} alt="QR Code PIX" style={{ width: 220, height: 220, display: 'block' }} />
+      </div>
+      <p style={{ color: 'rgba(199,249,255,0.5)', fontSize: '0.75rem', marginTop: '0.6rem' }}>
+        Escaneie o QR Code com o app do seu banco
+      </p>
+    </div>
+  );
+}
+
 export default function Deposits() {
   const [amount, setAmount] = useState('');
   const [selectedQuick, setSelectedQuick] = useState<number | null>(null);
@@ -46,16 +69,16 @@ export default function Deposits() {
   const [activeDeposit, setActiveDeposit] = useState<Deposit | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const fetchDeposits = async (p: number = 1) => {
+  const fetchDeposits = useCallback(async (p: number = 1) => {
     try {
       const { data } = await api.get(`/deposits?page=${p}&limit=10`);
       setDeposits(data.deposits);
       setTotalPages(data.totalPages);
       setPage(p);
     } catch {}
-  };
+  }, []);
 
-  useEffect(() => { fetchDeposits(); }, []);
+  useEffect(() => { fetchDeposits(); }, [fetchDeposits]);
 
   const selectQuickValue = (val: number) => {
     setSelectedQuick(val);
@@ -67,7 +90,7 @@ export default function Deposits() {
     setError(''); setSuccess('');
     const val = parseFloat(amount.replace(',', '.'));
     if (isNaN(val) || val <= 0) { setError('Informe um valor valido'); return; }
-    if (val < 10) { setError('Valor minimo: R$ 10,00'); return; }
+    if (val < 20) { setError('Valor minimo: R$ 20,00'); return; }
     if (val > 5000) { setError('Valor maximo: R$ 5.000,00'); return; }
     setLoading(true);
     try {
@@ -88,17 +111,14 @@ export default function Deposits() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const isQrCodeImage = (qr?: string) => {
-    if (!qr) return false;
-    return qr.startsWith('data:image') || qr.startsWith('http') || qr.length > 200;
-  };
+  const pixPayload = activeDeposit?.pix_copy_paste || activeDeposit?.pix_qr_code || '';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '1.35rem', color: '#f5f8ff', margin: 0 }}>Depositos</h1>
 
-      {/* Active PIX - Show at top when pending */}
-      {activeDeposit && (activeDeposit.pix_copy_paste || activeDeposit.pix_qr_code) && (
+      {/* Active PIX */}
+      {activeDeposit && pixPayload && (
         <div className="cyber-card" style={{ borderColor: 'rgba(0,229,255,0.3)', background: 'rgba(0,229,255,0.04)' }}>
           <h2 style={{ color: '#00e5ff', fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '1rem', margin: '0 0 0.75rem' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" strokeWidth={2} style={{ verticalAlign: 'middle', marginRight: '0.5rem' }}>
@@ -110,38 +130,19 @@ export default function Deposits() {
             Valor: <strong style={{ color: '#45ff9a', fontFamily: "'Orbitron', sans-serif", fontSize: '1.1rem' }}>{fmt(activeDeposit.amount)}</strong>
           </p>
 
-          {/* QR Code Image */}
-          {activeDeposit.pix_qr_code && isQrCodeImage(activeDeposit.pix_qr_code) && (
-            <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-              <div style={{ display: 'inline-block', background: '#fff', padding: '12px', borderRadius: 12 }}>
-                <img
-                  src={activeDeposit.pix_qr_code.startsWith('data:') || activeDeposit.pix_qr_code.startsWith('http')
-                    ? activeDeposit.pix_qr_code
-                    : `data:image/png;base64,${activeDeposit.pix_qr_code}`}
-                  alt="QR Code PIX"
-                  style={{ width: 200, height: 200 }}
-                />
-              </div>
-              <p style={{ color: 'rgba(199,249,255,0.5)', fontSize: '0.75rem', marginTop: '0.5rem' }}>
-                Escaneie o QR Code com o app do seu banco
-              </p>
-            </div>
-          )}
+          <PixQrImage payload={pixPayload} />
 
-          {/* Copy-paste code */}
-          {activeDeposit.pix_copy_paste && (
-            <div style={{ background: 'rgba(5,6,17,0.6)', borderRadius: 10, padding: '0.85rem', marginBottom: '0.75rem' }}>
-              <p style={{ color: 'rgba(199,249,255,0.4)', fontSize: '0.72rem', marginBottom: '0.4rem' }}>Codigo PIX (Copia e Cola):</p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <code style={{ flex: 1, fontSize: '0.72rem', color: '#c7f9ff', background: 'rgba(0,229,255,0.04)', padding: '0.5rem', borderRadius: 6, wordBreak: 'break-all', border: '1px solid rgba(0,229,255,0.1)', maxHeight: '4rem', overflow: 'auto' }}>
-                  {activeDeposit.pix_copy_paste}
-                </code>
-                <button onClick={() => handleCopy(activeDeposit.pix_copy_paste!)} className="cyber-auth-btn" style={{ maxWidth: 100, padding: '0.5rem 0.75rem', fontSize: '0.78rem', marginTop: 0, flexShrink: 0 }}>
-                  {copied ? 'Copiado!' : 'Copiar'}
-                </button>
-              </div>
+          <div style={{ background: 'rgba(5,6,17,0.6)', borderRadius: 10, padding: '0.85rem', marginBottom: '0.75rem' }}>
+            <p style={{ color: 'rgba(199,249,255,0.4)', fontSize: '0.72rem', marginBottom: '0.4rem' }}>Codigo PIX (Copia e Cola):</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <code style={{ flex: 1, fontSize: '0.72rem', color: '#c7f9ff', background: 'rgba(0,229,255,0.04)', padding: '0.5rem', borderRadius: 6, wordBreak: 'break-all', border: '1px solid rgba(0,229,255,0.1)', maxHeight: '4rem', overflow: 'auto' }}>
+                {pixPayload}
+              </code>
+              <button onClick={() => handleCopy(pixPayload)} className="cyber-auth-btn" style={{ maxWidth: 100, padding: '0.5rem 0.75rem', fontSize: '0.78rem', marginTop: 0, flexShrink: 0 }}>
+                {copied ? 'Copiado!' : 'Copiar'}
+              </button>
             </div>
-          )}
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(69,255,154,0.06)', border: '1px solid rgba(69,255,154,0.15)', borderRadius: 8, padding: '0.6rem 0.85rem' }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45ff9a" strokeWidth={2}><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -207,7 +208,7 @@ export default function Deposits() {
           ) : (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           )}
-          {loading ? 'Gerando...' : `Gerar deposito de ${amount ? fmt(parseFloat(amount.replace(',', '.')) || 0) : 'R$ 0,00'}`}
+          {loading ? 'Gerando...' : `Depositar ${amount ? fmt(parseFloat(amount.replace(',', '.')) || 0) : 'R$ 0,00'}`}
         </button>
       </div>
 
