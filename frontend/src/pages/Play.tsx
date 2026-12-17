@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 
-const fmt = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-
-const CoinIcon = ({ size = 20 }: { size?: number }) => (
-  <svg viewBox="0 0 40 40" width={size} height={size} style={{ display: 'inline-block', verticalAlign: '-0.15em', filter: 'drop-shadow(0 1px 1px #5d3300)' }}>
+const CoinIcon = ({ size = 18 }: { size?: number }) => (
+  <svg viewBox="0 0 40 40" width={size} height={size} style={{ display: 'inline-block', verticalAlign: '-0.12em', filter: 'drop-shadow(0 1px 1px #5d3300)' }}>
     <circle cx="20" cy="21.5" r="17.5" fill="#965009" stroke="#512b03" strokeWidth="2" />
     <circle cx="20" cy="18.5" r="17" fill="#ffbf25" stroke="#75410a" strokeWidth="2" />
     <circle cx="20" cy="18.5" r="12.6" fill="#f8990a" stroke="#ffed77" strokeWidth="2" />
@@ -15,9 +13,8 @@ const CoinIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
-const LightningIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
-);
+const DEMO_LETTERS = ['P', 'A', 'L', 'A', 'V', null, 'A'];
+const DEMO_OPTIONS = ['R', 'S', 'T'];
 
 export default function Play() {
   const [games, setGames] = useState<any[]>([]);
@@ -58,395 +55,386 @@ export default function Play() {
   if (loading) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-        <div className="play-loading-spinner" />
+        <div className="play-spinner" />
       </div>
     );
   }
 
   return (
     <div className="play-page">
-      {/* Header */}
-      <div className="play-header">
-        <div className="play-header-left">
-          <div className="play-header-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" strokeWidth={2}><rect x="2" y="6" width="20" height="12" rx="2" /><line x1="6" y1="12" x2="10" y2="12" /><line x1="8" y1="10" x2="8" y2="14" /><circle cx="16" cy="10" r="1" /><circle cx="18" cy="13" r="1" /></svg>
-          </div>
-          <div>
-            <h1 className="play-title">ESCOLHA SEU JOGO</h1>
-            <p className="play-subtitle">Selecione o modo e comece a jogar</p>
-          </div>
-        </div>
-        {wallet && (
-          <div className="play-balance-chip">
-            <CoinIcon size={18} />
-            <span>{fmt(wallet.balance)}</span>
-          </div>
-        )}
-      </div>
-
       {error && (
         <div className="play-error">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
           {error}
         </div>
       )}
 
-      {games.length === 0 ? (
-        <div className="play-empty">
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="rgba(0,229,255,.3)" strokeWidth={1.5}><rect x="2" y="6" width="20" height="12" rx="2" /><line x1="6" y1="12" x2="10" y2="12" /><line x1="8" y1="10" x2="8" y2="14" /><circle cx="16" cy="10" r="1" /><circle cx="18" cy="13" r="1" /></svg>
-          <p>Nenhum jogo disponível no momento.</p>
-        </div>
-      ) : (
-        <div className="play-grid">
-          {games.map((g: any, idx: number) => {
-            const fee = parseFloat(g.entry_fee);
-            const multiplier = g.prize_rules?.multiplier || 2;
-            const prize = fee * multiplier;
-            return (
-              <div key={g.id} className="play-card" style={{ animationDelay: `${idx * 0.08}s` }}>
-                {/* Card Header */}
-                <div className="play-card-header">
-                  <div className="play-card-mode">{g.difficulty === 'easy' ? 'FÁCIL' : g.difficulty === 'medium' ? 'MÉDIO' : g.difficulty === 'hard' ? 'DIFÍCIL' : g.difficulty === 'expert' ? 'EXPERT' : 'MISTO'}</div>
-                  <div className="play-card-name">{g.name}</div>
-                </div>
+      {games.map((g: any, idx: number) => {
+        const fee = parseFloat(g.entry_fee);
+        const multiplier = g.prize_rules?.multiplier || 2;
+        const prize = fee * multiplier;
+        const wordsPerRound = g.max_attempts || 3;
 
-                {/* Mini Board Preview */}
-                <div className="play-card-board">
-                  <div className="play-card-board-inner">
-                    {Array.from({ length: (g.word_length || 5) * (g.max_attempts || 6) }).map((_, i) => (
-                      <div key={i} className="play-card-cell" style={{ width: `${90 / (g.word_length || 5)}%` }} />
-                    ))}
-                  </div>
-                  <div className="play-card-word-preview">
-                    {Array.from({ length: g.word_length || 5 }).map((_, i) => (
-                      <div key={i} className={`play-card-preview-tile ${i < 3 ? 'filled' : i === 3 ? 'active' : ''}`}>
-                        {i < 3 ? String.fromCharCode(65 + i + idx * 3) : i === 3 ? '?' : ''}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Game Info */}
-                <div className="play-card-info">
-                  <div className="play-card-stat">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                    <span>{g.time_limit_seconds || 120}s</span>
-                    <span className="play-card-stat-label">por palavra</span>
-                  </div>
-                  <div className="play-card-stat">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 6h16M4 12h16M4 18h7" /></svg>
-                    <span>{g.max_attempts || 6}x</span>
-                    <span className="play-card-stat-label">tentativas</span>
-                  </div>
-                  <div className="play-card-stat">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 9h6v6H9z" /></svg>
-                    <span>{g.word_length || 5}</span>
-                    <span className="play-card-stat-label">letras</span>
-                  </div>
-                </div>
-
-                {/* Pricing */}
-                <div className="play-card-pricing">
-                  <div className="play-card-price-row">
-                    <span className="play-card-price-label">Rodada</span>
-                    <span className="play-card-price-value"><CoinIcon size={16} /> {fee > 0 ? fee.toFixed(0) : 'Grátis'}</span>
-                  </div>
-                  <div className="play-card-price-row">
-                    <span className="play-card-price-label">Recompensa</span>
-                    <span className="play-card-price-value prize"><CoinIcon size={16} /> {prize > 0 ? prize.toFixed(0) : '—'}</span>
-                  </div>
-                </div>
-
-                {/* CTA Button */}
-                <button
-                  onClick={() => startGame(g.id, fee)}
-                  disabled={starting === g.id}
-                  className="play-card-btn"
-                >
-                  {starting === g.id ? (
-                    <span className="play-btn-loading">Iniciando...</span>
-                  ) : (
-                    <>
-                      <LightningIcon />
-                      <span>Entrar e jogar agora</span>
-                    </>
-                  )}
-                </button>
-
-                {g.description && <p className="play-card-desc">{g.description}</p>}
+        return (
+          <div key={g.id} className="play-game-card" style={{ animationDelay: `${idx * 0.1}s` }}>
+            {/* Card Header */}
+            <div className="play-card-top">
+              <div className="play-card-kicker">
+                <span className="play-card-badge">⚡ Jogo Principal</span>
+                <span className="play-card-mode-tag">MODO PRINCIPAL</span>
               </div>
-            );
-          })}
+
+              <div className="play-card-hero-title">PALAVRINHA</div>
+              <h2 className="play-card-headline">Complete a palavra antes do tempo acabar</h2>
+              <p className="play-card-sub">Escolha a letra certa e avance na sequência de palavras.</p>
+            </div>
+
+            {/* Mini Board Preview */}
+            <div className="play-preview-board">
+              <div className="play-preview-grid">
+                {Array.from({ length: 35 }).map((_, i) => (
+                  <div key={i} className="play-preview-cell-bg" />
+                ))}
+              </div>
+              <div className="play-preview-word">
+                {DEMO_LETTERS.map((letter, i) => (
+                  <div key={i} className={`play-preview-tile ${letter === null ? 'missing' : 'filled'}`}>
+                    {letter || ''}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Demo Options */}
+            <div className="play-preview-options">
+              {DEMO_OPTIONS.map((opt, i) => (
+                <div key={opt} className={`play-preview-opt ${i === 0 ? 'highlight' : ''}`}>{opt}</div>
+              ))}
+            </div>
+
+            {/* Stats Row */}
+            <div className="play-card-stats">
+              <div className="play-card-stat-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                <span>{g.time_limit_seconds || 8}s</span>
+                <small>por palavra</small>
+              </div>
+              <div className="play-card-stat-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 6h16M4 12h16M4 18h7" /></svg>
+                <span>Sequência</span>
+                <small>de {wordsPerRound} palavras</small>
+              </div>
+              <div className="play-card-stat-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 9h6v6H9z" /></svg>
+                <span>{g.word_length || 'Variado'}</span>
+                <small>{typeof g.word_length === 'number' ? 'letras' : 'opções'}</small>
+              </div>
+            </div>
+
+            {/* Pricing */}
+            <div className="play-card-pricing">
+              <div className="play-card-price-box">
+                <span className="play-price-label">Rodada</span>
+                <div className="play-price-val"><CoinIcon size={16} /> {fee > 0 ? fee.toFixed(0) : 'Grátis'}</div>
+              </div>
+              <div className="play-card-price-box">
+                <span className="play-price-label">Recompensa</span>
+                <div className="play-price-val prize"><CoinIcon size={16} /> {prize > 0 ? prize.toFixed(0) : '—'}</div>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <button
+              onClick={() => startGame(g.id, fee)}
+              disabled={starting === g.id}
+              className="play-cta-btn"
+            >
+              {starting === g.id ? 'Iniciando...' : 'Entrar e jogar agora ⚡'}
+            </button>
+
+            {g.description && <p className="play-card-desc">{g.description}</p>}
+          </div>
+        );
+      })}
+
+      {games.length === 0 && (
+        <div className="play-empty">
+          <p>Nenhum jogo disponível no momento.</p>
         </div>
       )}
 
       {/* Features */}
       <div className="play-features">
         <div className="play-feature">
-          <span className="play-feature-icon">⚡</span>
+          <span>⚡</span>
           <strong>Simples</strong>
-          <span>Complete a palavra com as letras certas</span>
+          <small>Complete 1 palavra entre 3 opções</small>
         </div>
         <div className="play-feature">
-          <span className="play-feature-icon">🎯</span>
+          <span>🎯</span>
           <strong>Instantâneo</strong>
-          <span>Resultado imediato, sem espera</span>
+          <small>Resultado imediato, sem espera</small>
         </div>
         <div className="play-feature">
-          <span className="play-feature-icon">🏆</span>
+          <span>🏆</span>
           <strong>Desafio</strong>
-          <span>Complete a sequência de palavras</span>
+          <small>Complete a sequência de palavras</small>
         </div>
       </div>
 
       <style>{`
         .play-page {
-          max-width: 540px;
+          max-width: 480px;
           margin: 0 auto;
           padding-bottom: 2rem;
-        }
-        .play-header {
           display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 1.5rem;
-          flex-wrap: wrap;
-          gap: 0.75rem;
-        }
-        .play-header-left {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        .play-header-icon {
-          width: 48px; height: 48px;
-          border-radius: 12px;
-          background: rgba(0,229,255,.08);
-          border: 1px solid rgba(0,229,255,.2);
-          display: flex; align-items: center; justify-content: center;
-        }
-        .play-title {
-          font-family: 'Orbitron', sans-serif;
-          font-weight: 800;
-          font-size: 1.1rem;
-          color: #f5f8ff;
-          margin: 0;
-          letter-spacing: 0.05em;
-        }
-        .play-subtitle {
-          font-size: 0.8rem;
-          color: #8fa5bd;
-          margin: 0.15rem 0 0;
-        }
-        .play-balance-chip {
-          display: flex; align-items: center; gap: 0.5rem;
-          padding: 0.5rem 1rem;
-          border-radius: 999px;
-          background: rgba(0,229,255,.06);
-          border: 1px solid rgba(0,229,255,.2);
-          font-family: 'Orbitron', sans-serif;
-          font-weight: 700;
-          font-size: 0.85rem;
-          color: #00e5ff;
+          flex-direction: column;
+          gap: 1.25rem;
         }
         .play-error {
           display: flex; align-items: center; gap: 0.5rem;
-          padding: 0.75rem 1rem;
+          padding: 0.7rem 1rem;
           border-radius: 10px;
           background: rgba(255,68,68,.08);
           border: 1px solid rgba(255,68,68,.25);
           color: #ff6b6b;
           font-size: 0.85rem;
-          margin-bottom: 1rem;
         }
-        .play-empty {
-          text-align: center;
-          padding: 4rem 1rem;
-          color: #8fa5bd;
-        }
-        .play-empty p { margin-top: 1rem; }
-        .play-grid {
-          display: flex;
-          flex-direction: column;
-          gap: 1.25rem;
-        }
-        .play-card {
-          background: linear-gradient(145deg, rgba(5,11,18,.95), rgba(10,15,30,.95));
-          border: 1px solid rgba(0,229,255,.15);
-          border-radius: 16px;
-          padding: 1.25rem;
-          position: relative;
+
+        /* Game Card */
+        .play-game-card {
+          background: linear-gradient(145deg, rgba(5,11,18,.97), rgba(8,14,28,.97));
+          border: 1px solid rgba(0,229,255,.12);
+          border-radius: 18px;
           overflow: hidden;
-          animation: playCardIn 0.5s ease-out both;
-          transition: border-color 0.3s, box-shadow 0.3s;
+          animation: cardFadeIn 0.5s ease-out both;
+          position: relative;
         }
-        .play-card::before {
+        .play-game-card::before {
           content: '';
           position: absolute;
           inset: -1px;
-          border-radius: 16px;
+          border-radius: 18px;
           padding: 1px;
-          background: linear-gradient(135deg, rgba(0,229,255,.3), transparent 40%, transparent 60%, rgba(69,255,154,.2));
+          background: linear-gradient(135deg, rgba(0,229,255,.4), transparent 35%, transparent 65%, rgba(69,255,154,.25));
           -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
           mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
           -webkit-mask-composite: xor;
           mask-composite: exclude;
           pointer-events: none;
         }
-        .play-card:hover {
-          border-color: rgba(0,229,255,.35);
-          box-shadow: 0 0 30px rgba(0,229,255,.1), 0 0 60px rgba(0,229,255,.05);
-        }
-        @keyframes playCardIn {
-          from { opacity: 0; transform: translateY(20px); }
+        @keyframes cardFadeIn {
+          from { opacity: 0; transform: translateY(15px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .play-card-header {
+
+        .play-card-top {
+          padding: 1.25rem 1.25rem 0;
+        }
+        .play-card-kicker {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          margin-bottom: 1rem;
+          margin-bottom: 0.6rem;
         }
-        .play-card-mode {
-          padding: 0.25rem 0.75rem;
-          border-radius: 999px;
-          font-size: 0.65rem;
+        .play-card-badge {
+          font-family: 'Orbitron', sans-serif;
+          font-weight: 700;
+          font-size: 0.7rem;
+          color: #00e5ff;
+          letter-spacing: 0.05em;
+        }
+        .play-card-mode-tag {
+          padding: 0.2rem 0.6rem;
+          border-radius: 6px;
+          font-size: 0.55rem;
           font-weight: 700;
           letter-spacing: 0.12em;
           font-family: 'Orbitron', sans-serif;
-          background: rgba(0,229,255,.1);
-          border: 1px solid rgba(0,229,255,.3);
-          color: #00e5ff;
+          background: rgba(0,229,255,.08);
+          border: 1px solid rgba(0,229,255,.2);
+          color: rgba(0,229,255,.7);
         }
-        .play-card-name {
+        .play-card-hero-title {
           font-family: 'Orbitron', sans-serif;
-          font-weight: 700;
-          font-size: 1rem;
-          color: #f5f8ff;
+          font-weight: 400;
+          font-size: 0.65rem;
+          color: #00e5ff;
+          letter-spacing: 0.2em;
+          margin-bottom: 0.3rem;
         }
-        .play-card-board {
+        .play-card-headline {
+          font-family: 'Chakra Petch', sans-serif;
+          font-weight: 800;
+          font-size: 1.35rem;
+          color: #f5f8ff;
+          margin: 0 0 0.4rem;
+          line-height: 1.25;
+        }
+        .play-card-sub {
+          font-size: 0.82rem;
+          color: #8fa5bd;
+          margin: 0 0 1rem;
+          line-height: 1.4;
+        }
+
+        /* Board Preview */
+        .play-preview-board {
+          margin: 0 1.25rem;
           background: rgba(2,16,20,.7);
           border: 1px solid rgba(0,229,255,.12);
-          border-radius: 12px;
+          border-radius: 14px;
           padding: 0.75rem;
-          margin-bottom: 1rem;
           position: relative;
-          box-shadow: inset 0 0 20px rgba(0,229,255,.03);
+          box-shadow: 0 0 30px rgba(0,229,255,.04), inset 0 0 15px rgba(0,229,255,.02);
         }
-        .play-card-board-inner {
-          display: flex;
-          flex-wrap: wrap;
+        .play-preview-board::before {
+          content: '';
+          position: absolute;
+          inset: -1px;
+          border-radius: 14px;
+          padding: 1px;
+          background: linear-gradient(135deg, rgba(0,229,255,.35), transparent 30%, transparent 70%, rgba(69,255,154,.2));
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          pointer-events: none;
+        }
+        .play-preview-grid {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
           gap: 3px;
-          opacity: 0.3;
+          opacity: 0.25;
           margin-bottom: 0.5rem;
         }
-        .play-card-cell {
+        .play-preview-cell-bg {
           aspect-ratio: 1;
           background: rgba(0,229,255,.04);
-          border: 1px solid rgba(0,229,255,.08);
+          border: 1px solid rgba(0,229,255,.06);
           border-radius: 4px;
         }
-        .play-card-word-preview {
+        .play-preview-word {
           display: flex;
           justify-content: center;
-          gap: 6px;
+          gap: 5px;
         }
-        .play-card-preview-tile {
-          width: 38px; height: 38px;
+        .play-preview-tile {
+          width: 36px; height: 36px;
           display: flex; align-items: center; justify-content: center;
           border-radius: 6px;
           font-family: 'Orbitron', sans-serif;
-          font-weight: 700;
+          font-weight: 800;
           font-size: 0.9rem;
-          border: 2px solid rgba(0,229,255,.12);
-          background: rgba(0,229,255,.03);
-          color: #4a5568;
-          transition: all 0.3s;
         }
-        .play-card-preview-tile.filled {
+        .play-preview-tile.filled {
           background: rgba(0,229,255,.12);
-          border-color: rgba(0,229,255,.4);
+          border: 2px solid rgba(0,229,255,.4);
           color: #d9faff;
-          animation: tileGlow 2s ease-in-out infinite;
         }
-        .play-card-preview-tile.active {
-          background: rgba(100,255,176,.12);
-          border-color: rgba(100,255,176,.5);
-          color: #64ffb0;
-          animation: tileGlow2 1.5s ease-in-out infinite;
+        .play-preview-tile.missing {
+          background: linear-gradient(135deg, #7c3aed, #a855f7);
+          border: 2px solid rgba(255,255,255,.2);
+          animation: missingPulse 2s ease-in-out infinite;
         }
-        @keyframes tileGlow {
-          0%, 100% { box-shadow: 0 0 6px rgba(0,229,255,.2); }
-          50% { box-shadow: 0 0 14px rgba(0,229,255,.4); }
+        @keyframes missingPulse {
+          0%, 100% { opacity: 0.7; }
+          50% { opacity: 1; }
         }
-        @keyframes tileGlow2 {
-          0%, 100% { box-shadow: 0 0 6px rgba(100,255,176,.2); }
-          50% { box-shadow: 0 0 14px rgba(100,255,176,.5); }
-        }
-        .play-card-info {
+
+        /* Preview Options */
+        .play-preview-options {
           display: flex;
           gap: 0.5rem;
-          margin-bottom: 1rem;
+          padding: 0.75rem 1.25rem 0;
         }
-        .play-card-stat {
+        .play-preview-opt {
+          flex: 1;
+          padding: 0.5rem;
+          border-radius: 8px;
+          background: rgba(5,11,18,.9);
+          border: 1px solid rgba(0,229,255,.1);
+          color: #8fa5bd;
+          font-family: 'Orbitron', sans-serif;
+          font-weight: 700;
+          font-size: 0.9rem;
+          text-align: center;
+        }
+        .play-preview-opt.highlight {
+          border-color: rgba(0,229,255,.3);
+          color: #d9faff;
+          background: rgba(0,229,255,.06);
+        }
+
+        /* Stats */
+        .play-card-stats {
+          display: flex;
+          gap: 0.5rem;
+          padding: 1rem 1.25rem;
+        }
+        .play-card-stat-item {
           flex: 1;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 0.15rem;
-          padding: 0.5rem;
+          gap: 0.1rem;
+          padding: 0.5rem 0.3rem;
           border-radius: 8px;
-          background: rgba(0,229,255,.04);
-          border: 1px solid rgba(0,229,255,.08);
-          color: #d9faff;
+          border: 1px solid rgba(0,229,255,.06);
+          background: rgba(0,229,255,.02);
+        }
+        .play-card-stat-item svg { color: #00e5ff; }
+        .play-card-stat-item span {
           font-family: 'Orbitron', sans-serif;
           font-weight: 700;
-          font-size: 0.85rem;
+          font-size: 0.75rem;
+          color: #d9faff;
         }
-        .play-card-stat svg { color: #00e5ff; }
-        .play-card-stat-label {
-          font-family: 'Chakra Petch', sans-serif;
-          font-weight: 400;
+        .play-card-stat-item small {
           font-size: 0.6rem;
           color: #8fa5bd;
-          letter-spacing: 0.05em;
+          text-align: center;
         }
+
+        /* Pricing */
         .play-card-pricing {
           display: flex;
-          flex-direction: column;
           gap: 0.5rem;
+          padding: 0 1.25rem;
           margin-bottom: 1rem;
         }
-        .play-card-price-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 0.65rem 0.85rem;
+        .play-card-price-box {
+          flex: 1;
+          padding: 0.75rem;
           border-radius: 10px;
           background: rgba(5,11,18,.8);
           border: 1px solid rgba(0,229,255,.08);
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
         }
-        .play-card-price-label {
+        .play-price-label {
           font-weight: 600;
-          font-size: 0.82rem;
+          font-size: 0.75rem;
           color: #8fa5bd;
-          font-family: 'Chakra Petch', sans-serif;
         }
-        .play-card-price-value {
+        .play-price-val {
           display: flex;
           align-items: center;
-          gap: 0.4rem;
+          gap: 0.35rem;
           font-family: 'Orbitron', sans-serif;
           font-weight: 700;
-          font-size: 0.95rem;
+          font-size: 1rem;
           color: #ffc27a;
         }
-        .play-card-price-value.prize {
-          color: #64ffb0;
-        }
-        .play-card-btn {
-          width: 100%;
-          padding: 0.85rem;
+        .play-price-val.prize { color: #64ffb0; }
+
+        /* CTA */
+        .play-cta-btn {
+          display: block;
+          width: calc(100% - 2.5rem);
+          margin: 0 1.25rem 1.25rem;
+          padding: 0.9rem;
           border: none;
           border-radius: 12px;
           background: linear-gradient(135deg, #00e5ff, #45ff9a);
@@ -455,72 +443,72 @@ export default function Play() {
           font-weight: 700;
           font-size: 0.85rem;
           cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
           transition: all 0.3s;
           letter-spacing: 0.03em;
-          text-transform: uppercase;
           position: relative;
           overflow: hidden;
         }
-        .play-card-btn::before {
+        .play-cta-btn::before {
           content: '';
           position: absolute;
           inset: 0;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
           transform: translateX(-100%);
           transition: transform 0.6s;
         }
-        .play-card-btn:hover::before {
-          transform: translateX(100%);
-        }
-        .play-card-btn:hover {
-          box-shadow: 0 0 25px rgba(0,229,255,.4), 0 0 50px rgba(69,255,154,.2);
+        .play-cta-btn:hover::before { transform: translateX(100%); }
+        .play-cta-btn:hover {
+          box-shadow: 0 0 25px rgba(0,229,255,.4), 0 0 50px rgba(69,255,154,.15);
           transform: translateY(-1px);
         }
-        .play-card-btn:disabled {
+        .play-cta-btn:disabled {
           opacity: 0.6;
           cursor: not-allowed;
           transform: none;
         }
+
         .play-card-desc {
           font-size: 0.75rem;
           color: #8fa5bd;
           text-align: center;
-          margin: 0.75rem 0 0;
+          padding: 0 1.25rem 1rem;
+          margin: 0;
         }
+
+        .play-empty {
+          text-align: center;
+          padding: 4rem 1rem;
+          color: #8fa5bd;
+        }
+
+        /* Features */
         .play-features {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 0.75rem;
-          margin-top: 2rem;
+          gap: 0.5rem;
         }
         .play-feature {
           display: flex;
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: 0.25rem;
-          padding: 0.75rem 0.5rem;
-          border-radius: 10px;
-          background: rgba(0,229,255,.03);
-          border: 1px solid rgba(0,229,255,.06);
+          gap: 0.2rem;
+          padding: 0.65rem 0.4rem;
         }
-        .play-feature-icon { font-size: 1.3rem; }
+        .play-feature span:first-child { font-size: 1.1rem; }
         .play-feature strong {
           font-family: 'Chakra Petch', sans-serif;
-          font-size: 0.75rem;
+          font-size: 0.72rem;
           color: #00e5ff;
           font-weight: 700;
         }
-        .play-feature span:last-child {
-          font-size: 0.65rem;
+        .play-feature small {
+          font-size: 0.6rem;
           color: #8fa5bd;
           line-height: 1.3;
         }
-        .play-loading-spinner {
+
+        .play-spinner {
           width: 40px; height: 40px;
           border: 3px solid rgba(0,229,255,.15);
           border-top-color: #00e5ff;
@@ -528,9 +516,6 @@ export default function Play() {
           animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .play-btn-loading {
-          display: flex; align-items: center; gap: 0.5rem;
-        }
       `}</style>
     </div>
   );

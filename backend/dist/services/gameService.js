@@ -66,10 +66,8 @@ async function startGameSession(userId, gameId) {
     if (parseInt(count) >= dailyLimit) {
         throw new errors_1.ValidationError('Limite diário de partidas atingido');
     }
-    const { rows: activeSessions } = await database_1.default.query("SELECT id FROM game_sessions WHERE user_id = $1 AND status = 'playing'", [userId]);
-    if (activeSessions.length > 0) {
-        throw new errors_1.ValidationError('Você já tem uma partida em andamento');
-    }
+    // Auto-close any stuck playing sessions
+    await database_1.default.query("UPDATE game_sessions SET status = 'lost', finished_at = NOW() WHERE user_id = $1 AND status = 'playing'", [userId]);
     return database_1.default.transaction(async (client) => {
         if (parseFloat(game.entry_fee) > 0) {
             await (0, walletService_1.debitWallet)({

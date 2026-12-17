@@ -78,13 +78,11 @@ export async function startGameSession(userId: string, gameId: string) {
     throw new ValidationError('Limite diário de partidas atingido');
   }
 
-  const { rows: activeSessions } = await db.query(
-    "SELECT id FROM game_sessions WHERE user_id = $1 AND status = 'playing'",
+  // Auto-close any stuck playing sessions
+  await db.query(
+    "UPDATE game_sessions SET status = 'lost', finished_at = NOW() WHERE user_id = $1 AND status = 'playing'",
     [userId]
   );
-  if (activeSessions.length > 0) {
-    throw new ValidationError('Você já tem uma partida em andamento');
-  }
 
   return db.transaction(async (client) => {
     if (parseFloat(game.entry_fee) > 0) {
