@@ -56,19 +56,19 @@ export default function GamePlay() {
   const [loading, setLoading] = useState(false);
   const [coinsEarned, setCoinsEarned] = useState(0);
   const [showCoinAnim, setShowCoinAnim] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [missingColor] = useState(() => MISSING_COLORS[Math.floor(Math.random() * MISSING_COLORS.length)]);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const gameStatusRef = useRef(gameStatus);
-  const loadingRef = useRef(loading);
-  gameStatusRef.current = gameStatus;
-  loadingRef.current = loading;
+  const submittingRef = useRef(false);
 
-  const submitAnswer = useCallback(async (letter: string) => {
-    if (loadingRef.current || gameStatusRef.current !== 'playing') return;
+  const submitAnswer = async (letter: string) => {
+    if (submittingRef.current || gameStatus !== 'playing') return;
+    submittingRef.current = true;
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
 
     setLoading(true);
+    setErrorMsg('');
     setSelectedOption(letter || null);
 
     try {
@@ -88,6 +88,7 @@ export default function GamePlay() {
       }
 
       if (data.status === 'won' || data.status === 'lost') {
+        submittingRef.current = false;
         setTimeout(() => {
           setGameStatus(data.status);
           setScore(data.score || 0);
@@ -101,36 +102,40 @@ export default function GamePlay() {
           setSelectedOption(null);
           setIsCorrect(null);
           setGameStatus('playing');
+          submittingRef.current = false;
         }, 2000);
       }
     } catch (err: any) {
-      console.error('[GamePlay] guess error:', err?.response?.data || err.message);
+      const msg = err?.response?.data?.error || err.message || 'Erro ao enviar resposta';
+      console.error('[GamePlay] guess error:', msg);
+      setErrorMsg(msg);
       setGameStatus('playing');
+      submittingRef.current = false;
     } finally {
       setLoading(false);
     }
-  }, [sessionId, refreshUser]);
+  };
 
-  const submitAnswerRef = useRef(submitAnswer);
-  submitAnswerRef.current = submitAnswer;
-
+  // Timer countdown - pure, no side effects in setState
   useEffect(() => {
-    if (gameStatus === 'playing' && wordData) {
-      setTimer(timePerWord.current);
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = setInterval(() => {
-        setTimer(prev => {
-          if (prev <= 1) {
-            if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-            submitAnswerRef.current('');
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+    if (gameStatus !== 'playing' || !wordData) return;
+    setTimer(timePerWord.current);
+    const id = setInterval(() => {
+      setTimer(prev => {
+        if (prev <= 1) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+    timerRef.current = id;
+    return () => { clearInterval(id); timerRef.current = null; };
+  }, [currentWordIdx, gameStatus, wordData]);
+
+  // Handle timeout separately (when timer hits 0)
+  useEffect(() => {
+    if (timer === 0 && gameStatus === 'playing' && !submittingRef.current) {
+      submitAnswer('');
     }
-    return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; } };
-  }, [currentWordIdx, gameStatus]);
+  }, [timer]);
 
   const timerProgress = (timer / timePerWord.current) * 360;
   const timerColor = timer <= 3 ? '#ff4444' : timer <= 5 ? '#fbbf24' : '#00e5ff';
@@ -210,6 +215,13 @@ export default function GamePlay() {
           })}
         </div>
       </div>
+
+      {/* Error */}
+      {errorMsg && (
+        <div style={{ width: '100%', padding: '0.6rem 1rem', borderRadius: '10px', background: 'rgba(255,68,68,.1)', border: '1px solid rgba(255,68,68,.3)', color: '#ff6b6b', fontSize: '0.82rem', marginBottom: '0.5rem', textAlign: 'center' }}>
+          {errorMsg}
+        </div>
+      )}
 
       {/* Options */}
       <div className="gp-options-label">ESCOLHA UMA DAS OPÇÕES</div>
