@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const validator_1 = __importDefault(require("validator"));
 const env_1 = require("../config/env");
 const database_1 = __importDefault(require("../config/database"));
 const errors_1 = require("../utils/errors");
@@ -20,10 +19,10 @@ router.post('/register', async (req, res, next) => {
     try {
         const { name, email, password, phone, cpf } = req.body;
         if (!name || !email || !password) {
-            throw new errors_1.ValidationError('Nome, e-mail e senha são obrigatórios');
+            throw new errors_1.ValidationError('Nome, usuário e senha são obrigatórios');
         }
-        if (!validator_1.default.isEmail(email)) {
-            throw new errors_1.ValidationError('E-mail inválido');
+        if (email.trim().length < 3) {
+            throw new errors_1.ValidationError('Usuário deve ter no mínimo 3 caracteres');
         }
         if (password.length < 8) {
             throw new errors_1.ValidationError('A senha deve ter no mínimo 8 caracteres');
@@ -50,7 +49,7 @@ router.post('/register', async (req, res, next) => {
         }
         const { rows: existing } = await database_1.default.query('SELECT id FROM users WHERE email = $1', [email.toLowerCase().trim()]);
         if (existing.length > 0) {
-            throw new errors_1.ConflictError('Este e-mail já está cadastrado');
+            throw new errors_1.ConflictError('Este usuário já está cadastrado');
         }
         if (cpfClean) {
             const { rows: cpfExisting } = await database_1.default.query('SELECT id FROM users WHERE cpf = $1', [cpfClean]);
@@ -91,11 +90,11 @@ router.post('/login', rateLimiter_1.loginLimiter, async (req, res, next) => {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
-            throw new errors_1.ValidationError('E-mail e senha são obrigatórios');
+            throw new errors_1.ValidationError('Usuário e senha são obrigatórios');
         }
         const { rows: [user] } = await database_1.default.query('SELECT * FROM users WHERE email = $1', [email.toLowerCase().trim()]);
         if (!user) {
-            throw new errors_1.AuthenticationError('E-mail ou senha inválidos');
+            throw new errors_1.AuthenticationError('Usuário ou senha inválidos');
         }
         if (user.locked_until && new Date(user.locked_until) > new Date()) {
             throw new errors_1.AuthenticationError('Conta temporariamente bloqueada. Tente novamente mais tarde.');
@@ -111,7 +110,7 @@ router.post('/login', rateLimiter_1.loginLimiter, async (req, res, next) => {
             const attempts = user.login_attempts + 1;
             const lockUntil = attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null;
             await database_1.default.query('UPDATE users SET login_attempts = $1, locked_until = $2 WHERE id = $3', [attempts, lockUntil, user.id]);
-            throw new errors_1.AuthenticationError('E-mail ou senha inválidos');
+            throw new errors_1.AuthenticationError('Usuário ou senha inválidos');
         }
         await database_1.default.query('UPDATE users SET login_attempts = 0, locked_until = NULL, last_login = NOW() WHERE id = $1', [user.id]);
         const token = jsonwebtoken_1.default.sign({ id: user.id, email: user.email, name: user.name, type: 'user' }, env_1.env.jwt.secret, { expiresIn: env_1.env.jwt.expiresIn });

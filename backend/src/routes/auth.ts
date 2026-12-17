@@ -18,10 +18,10 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const { name, email, password, phone, cpf } = req.body;
 
     if (!name || !email || !password) {
-      throw new ValidationError('Nome, e-mail e senha são obrigatórios');
+      throw new ValidationError('Nome, usuário e senha são obrigatórios');
     }
-    if (!validator.isEmail(email)) {
-      throw new ValidationError('E-mail inválido');
+    if (email.trim().length < 3) {
+      throw new ValidationError('Usuário deve ter no mínimo 3 caracteres');
     }
     if (password.length < 8) {
       throw new ValidationError('A senha deve ter no mínimo 8 caracteres');
@@ -54,7 +54,7 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
       [email.toLowerCase().trim()]
     );
     if (existing.length > 0) {
-      throw new ConflictError('Este e-mail já está cadastrado');
+      throw new ConflictError('Este usuário já está cadastrado');
     }
 
     if (cpfClean) {
@@ -116,7 +116,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response, next: Ne
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      throw new ValidationError('E-mail e senha são obrigatórios');
+      throw new ValidationError('Usuário e senha são obrigatórios');
     }
 
     const { rows: [user] } = await db.query(
@@ -125,7 +125,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response, next: Ne
     );
 
     if (!user) {
-      throw new AuthenticationError('E-mail ou senha inválidos');
+      throw new AuthenticationError('Usuário ou senha inválidos');
     }
 
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
@@ -150,7 +150,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response, next: Ne
         [attempts, lockUntil, user.id]
       );
 
-      throw new AuthenticationError('E-mail ou senha inválidos');
+      throw new AuthenticationError('Usuário ou senha inválidos');
     }
 
     await db.query(
