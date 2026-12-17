@@ -17,6 +17,7 @@ async function getPixupToken() {
     }
     const { clientId, clientSecret, baseUrl } = env_1.env.payment.pixup;
     const creds = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    console.log('[PixUp Auth] Requesting token from:', `${baseUrl}/v2/oauth/token`);
     const response = await fetch(`${baseUrl}/v2/oauth/token`, {
         method: 'POST',
         headers: {
@@ -27,6 +28,7 @@ async function getPixupToken() {
     });
     if (!response.ok) {
         const error = await response.text();
+        console.error('[PixUp Auth] Failed:', response.status, error);
         throw new Error(`PixUp auth failed: ${response.status} ${error}`);
     }
     const data = await response.json();
@@ -70,26 +72,40 @@ async function createPixCharge(amount, description, externalRef) {
             expiresAt: new Date(Date.now() + 30 * 60 * 1000),
         };
     }
+    console.log('[PixUp] Provider:', env_1.env.payment.provider);
+    console.log('[PixUp] ClientID:', env_1.env.payment.pixup.clientId ? env_1.env.payment.pixup.clientId.substring(0, 10) + '...' : 'NOT SET');
+    console.log('[PixUp] BaseURL:', env_1.env.payment.pixup.baseUrl);
     const token = await getPixupToken();
+    console.log('[PixUp] Token obtained:', token ? token.substring(0, 15) + '...' : 'EMPTY');
     const { baseUrl } = env_1.env.payment.pixup;
     const appUrl = env_1.env.frontendUrl.replace('http://', 'https://');
+    const webhookUrl = `${appUrl}/api/webhooks/pixup`;
+    console.log('[PixUp] Webhook URL:', webhookUrl);
+    const cashinBody = {
+        amount: Math.round(amount * 100),
+        external_id: externalRef,
+        postback_url: webhookUrl,
+        description: description,
+    };
+    console.log('[PixUp] Cashin request:', JSON.stringify(cashinBody));
     const response = await fetch(`${baseUrl}/v2/transactions/cashin`, {
         method: 'POST',
         headers: pixupHeaders(token),
-        body: JSON.stringify({
-            amount: amount,
-            currency: 'BRL',
-            external_id: externalRef,
-            postback_url: `${appUrl}/api/webhooks/pixup`,
-            description: description,
-        }),
+        body: JSON.stringify(cashinBody),
     });
+    const responseText = await response.text();
+    console.log('[PixUp] Cashin response status:', response.status);
+    console.log('[PixUp] Cashin response body:', responseText);
     if (!response.ok) {
-        const error = await response.text();
-        console.error('PixUp cashin error:', response.status, error);
-        throw new Error(`PixUp cashin failed: ${response.status} ${error}`);
+        throw new Error(`PixUp cashin failed: ${response.status} ${responseText}`);
     }
-    const responseData = await response.json();
+    let responseData;
+    try {
+        responseData = JSON.parse(responseText);
+    }
+    catch {
+        throw new Error(`PixUp cashin: invalid JSON response: ${responseText}`);
+    }
     const txData = responseData.data || responseData;
     const paymentInfo = txData.payment_info || {};
     const pixPayload = paymentInfo.qrcode || txData.qrcode || txData.qr_code || '';
