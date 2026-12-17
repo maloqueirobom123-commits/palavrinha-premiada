@@ -3,35 +3,19 @@ export declare function getRandomWord(difficulty: string, wordLength?: number): 
 export declare function startGameSession(userId: string, gameId: string): Promise<{
     sessionId: any;
     gameId: any;
-    wordLength: any;
-    maxAttempts: any;
+    totalWords: any;
+    currentWord: number;
+    correctCount: number;
+    timePerWord: any;
     entryFee: number;
-    timeLimit: any;
+    word: {
+        letters: any;
+        missingIndex: number;
+        options: string[];
+        length: any;
+    };
 }>;
-export declare function submitGuess(userId: string, sessionId: string, guess: string): Promise<{
-    status: string;
-    message: string;
-    word: any;
-    guess?: undefined;
-    result?: undefined;
-    attemptsCount?: undefined;
-    maxAttempts?: undefined;
-    score?: undefined;
-    prizeAmount?: undefined;
-} | {
-    guess: string;
-    result: {
-        letter: string;
-        status: "correct" | "present" | "absent";
-    }[];
-    attemptsCount: any;
-    maxAttempts: any;
-    status: string;
-    score: number;
-    prizeAmount: number;
-    word: any;
-    message?: undefined;
-}>;
+export declare function submitGuess(userId: string, sessionId: string, guess: string): Promise<any>;
 export declare function getGameHistory(userId: string, page?: number, limit?: number): Promise<{
     sessions: any[];
     total: number;

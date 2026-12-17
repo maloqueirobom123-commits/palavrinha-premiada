@@ -41,7 +41,12 @@ export default function Play() {
     try {
       const { data } = await api.post('/games/start', { gameId });
       navigate(`/play/${data.sessionId}`, {
-        state: { wordLength: data.wordLength || 5, maxAttempts: data.maxAttempts || 6, timeLimit: data.timeLimit || 0 }
+        state: {
+          totalWords: data.totalWords || 3,
+          timePerWord: data.timePerWord || 8,
+          entryFee: data.entryFee || 0,
+          word: data.word,
+        }
       });
     } catch (err: any) {
       setError(err.response?.data?.error || 'Erro ao iniciar partida');
