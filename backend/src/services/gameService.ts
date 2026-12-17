@@ -179,7 +179,7 @@ export async function submitGuess(userId: string, sessionId: string, guess: stri
 
     const newCorrectCount = isCorrect ? correctCount + 1 : correctCount;
     const nextWord = currentWord + 1;
-    const isLastWord = nextWord >= sequence.length;
+    const isLastWord = nextWord >= sequence.length || !isCorrect;
 
     // Update game data
     gameData.currentWord = nextWord;
@@ -190,7 +190,7 @@ export async function submitGuess(userId: string, sessionId: string, guess: stri
     let finalStatus: 'playing' | 'won' | 'lost' = 'playing';
 
     if (isLastWord) {
-      finalStatus = newCorrectCount > 0 ? 'won' : 'lost';
+      finalStatus = !isCorrect ? 'lost' : (newCorrectCount > 0 ? 'won' : 'lost');
       const prizeRules = session.prize_rules || {};
       const multiplier = parseFloat(prizeRules.multiplier || '2');
       const entryFee = parseFloat(session.game_entry_fee || session.entry_fee);
