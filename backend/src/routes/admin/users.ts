@@ -178,4 +178,43 @@ router.put('/:id/status', authenticateAdmin, requireRole('super_admin', 'manager
   }
 });
 
+router.post('/:id/balance', authenticateAdmin, requireRole('super_admin', 'manager'), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { amount, description } = req.body;
+    const numAmount = parseFloat(amount);
+    if (!amount || isNaN(numAmount) || numAmount <= 0) {
+      throw new ValidationError('Valor inválido');
+    }
+
+    const { rows: [user] } = await db.query('SELECT id, name FROM users WHERE id = $1', [req.params.id]);
+    if (!user) throw new NotFoundError('Usuário não encontrado');
+
+    const { creditWallet } = await import('../../services/walletService');
+    await creditWallet({
+      userId: user.id,
+      type: 'bonus',
+      amount: numAmount,
+      referenceType: 'admin_credit',
+      referenceId: req.admin!.id,
+      description: description || `Crédito manual pelo admin`,
+    });
+
+    await logAudit({
+      actorType: 'admin',
+      actorId: req.admin!.id,
+      action: 'user.balance_credit',
+      entityType: 'user',
+      entityId: user.id,
+      details: { amount: numAmount, description },
+      ipAddress: req.ip,
+    });
+
+    const { rows: [wallet] } = await db.query('SELECT balance, bonus_balance FROM wallets WHERE user_id = $1', [user.id]);
+
+    res.json({ message: `R$ ${numAmount.toFixed(2)} creditado para ${user.name}`, wallet });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;

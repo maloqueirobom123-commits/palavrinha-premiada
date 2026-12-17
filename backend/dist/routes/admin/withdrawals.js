@@ -8,7 +8,7 @@ const auth_1 = require("../../middleware/auth");
 const database_1 = __importDefault(require("../../config/database"));
 const errors_1 = require("../../utils/errors");
 const walletService_1 = require("../../services/walletService");
-const paymentService_1 = require("../../services/paymentService");
+// processPixTransfer removed - admin approves manually and does the PIX transfer themselves
 const auditService_1 = require("../../services/auditService");
 const router = (0, express_1.Router)();
 router.get('/', auth_1.authenticateAdmin, async (req, res, next) => {
@@ -76,15 +76,9 @@ router.post('/:id/approve', auth_1.authenticateAdmin, (0, auth_1.requireRole)('s
             const { rows: [withdrawal] } = await client.query("SELECT * FROM withdrawals WHERE id = $1 AND status = 'pending' FOR UPDATE", [req.params.id]);
             if (!withdrawal)
                 throw new errors_1.NotFoundError('Saque não encontrado ou já processado');
-            await client.query("UPDATE withdrawals SET status = 'processing', approved_at = NOW(), approved_by = $1 WHERE id = $2", [req.admin.id, withdrawal.id]);
-            try {
-                const transfer = await (0, paymentService_1.processPixTransfer)(parseFloat(withdrawal.amount), withdrawal.pix_key, withdrawal.pix_key_type, `Saque Palavrinha Premiada - ${withdrawal.holder_name}`);
-                await client.query("UPDATE withdrawals SET status = 'completed', external_id = $1, completed_at = NOW() WHERE id = $2", [transfer.externalId, withdrawal.id]);
-                await client.query(`UPDATE transactions SET status = 'completed' WHERE reference_type = 'withdrawal' AND reference_id = $1`, [withdrawal.id]);
-            }
-            catch {
-                await client.query("UPDATE withdrawals SET status = 'approved', approved_at = NOW(), approved_by = $1 WHERE id = $2", [req.admin.id, withdrawal.id]);
-            }
+            // Manual approval only - admin does the PIX transfer themselves
+            await client.query("UPDATE withdrawals SET status = 'completed', approved_at = NOW(), approved_by = $1, completed_at = NOW() WHERE id = $2", [req.admin.id, withdrawal.id]);
+            await client.query(`UPDATE transactions SET status = 'completed' WHERE reference_type = 'withdrawal' AND reference_id = $1`, [withdrawal.id]);
             await client.query(`INSERT INTO notifications (user_id, title, message, type)
          VALUES ($1, 'Saque aprovado', $2, 'withdrawal')`, [withdrawal.user_id, `Seu saque de R$ ${parseFloat(withdrawal.amount).toFixed(2)} foi aprovado e está sendo processado.`]);
             await (0, auditService_1.logAudit)({

@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -147,6 +180,41 @@ router.put('/:id/status', auth_1.authenticateAdmin, (0, auth_1.requireRole)('sup
             ipAddress: req.ip,
         });
         res.json({ user, message: `Usuário ${status === 'active' ? 'ativado' : status === 'suspended' ? 'suspenso' : 'bloqueado'}` });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+router.post('/:id/balance', auth_1.authenticateAdmin, (0, auth_1.requireRole)('super_admin', 'manager'), async (req, res, next) => {
+    try {
+        const { amount, description } = req.body;
+        const numAmount = parseFloat(amount);
+        if (!amount || isNaN(numAmount) || numAmount <= 0) {
+            throw new errors_1.ValidationError('Valor inválido');
+        }
+        const { rows: [user] } = await database_1.default.query('SELECT id, name FROM users WHERE id = $1', [req.params.id]);
+        if (!user)
+            throw new errors_1.NotFoundError('Usuário não encontrado');
+        const { creditWallet } = await Promise.resolve().then(() => __importStar(require('../../services/walletService')));
+        await creditWallet({
+            userId: user.id,
+            type: 'bonus',
+            amount: numAmount,
+            referenceType: 'admin_credit',
+            referenceId: req.admin.id,
+            description: description || `Crédito manual pelo admin`,
+        });
+        await (0, auditService_1.logAudit)({
+            actorType: 'admin',
+            actorId: req.admin.id,
+            action: 'user.balance_credit',
+            entityType: 'user',
+            entityId: user.id,
+            details: { amount: numAmount, description },
+            ipAddress: req.ip,
+        });
+        const { rows: [wallet] } = await database_1.default.query('SELECT balance, bonus_balance FROM wallets WHERE user_id = $1', [user.id]);
+        res.json({ message: `R$ ${numAmount.toFixed(2)} creditado para ${user.name}`, wallet });
     }
     catch (error) {
         next(error);

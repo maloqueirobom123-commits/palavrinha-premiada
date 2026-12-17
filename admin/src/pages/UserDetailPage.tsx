@@ -11,6 +11,10 @@ export default function UserDetailPage() {
   const [tab, setTab] = useState<'deposits' | 'withdrawals' | 'games' | 'transactions'>('deposits');
   const [tabData, setTabData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAddBalance, setShowAddBalance] = useState(false);
+  const [balanceAmount, setBalanceAmount] = useState('');
+  const [balanceDesc, setBalanceDesc] = useState('');
+  const [balanceLoading, setBalanceLoading] = useState(false);
 
   useEffect(() => {
     api.get(`/admin/users/${id}`).then(({ data }) => { setUser(data.user); setLoading(false); }).catch(() => { setLoading(false); });
@@ -75,6 +79,26 @@ export default function UserDetailPage() {
             <div className="flex justify-between text-sm"><span className="text-gray-500">Total Ganho:</span><span className="text-blue-600">{fmt(parseFloat(user.total_won || 0))}</span></div>
             <div className="flex justify-between text-sm"><span className="text-gray-500">Total Gasto:</span><span>{fmt(parseFloat(user.total_spent || 0))}</span></div>
           </div>
+          <button onClick={() => setShowAddBalance(true)} className="btn-primary w-full mt-4">+ Adicionar Saldo</button>
+          {showAddBalance && (
+            <div className="mt-3 p-3 bg-gray-50 rounded-lg space-y-2">
+              <input type="number" placeholder="Valor (ex: 50)" value={balanceAmount} onChange={e => setBalanceAmount(e.target.value)} className="input-field" step="0.01" min="0.01" />
+              <input type="text" placeholder="Descrição (opcional)" value={balanceDesc} onChange={e => setBalanceDesc(e.target.value)} className="input-field" />
+              <div className="flex gap-2">
+                <button disabled={balanceLoading || !balanceAmount} onClick={async () => {
+                  setBalanceLoading(true);
+                  try {
+                    const { data } = await api.post(`/admin/users/${id}/balance`, { amount: balanceAmount, description: balanceDesc });
+                    alert(data.message);
+                    setUser({ ...user, balance: data.wallet.balance, bonus_balance: data.wallet.bonus_balance });
+                    setShowAddBalance(false); setBalanceAmount(''); setBalanceDesc('');
+                  } catch (err: any) { alert(err.response?.data?.error || 'Erro'); }
+                  finally { setBalanceLoading(false); }
+                }} className="btn-success flex-1">{balanceLoading ? 'Creditando...' : 'Creditar'}</button>
+                <button onClick={() => { setShowAddBalance(false); setBalanceAmount(''); setBalanceDesc(''); }} className="btn-secondary flex-1">Cancelar</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

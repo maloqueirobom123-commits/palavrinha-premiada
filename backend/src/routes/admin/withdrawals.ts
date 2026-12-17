@@ -3,7 +3,7 @@ import { authenticateAdmin, requireRole } from '../../middleware/auth';
 import db from '../../config/database';
 import { NotFoundError, ValidationError } from '../../utils/errors';
 import { creditWallet } from '../../services/walletService';
-import { processPixTransfer } from '../../services/paymentService';
+// processPixTransfer removed - admin approves manually and does the PIX transfer themselves
 import { logAudit } from '../../services/auditService';
 
 const router = Router();
@@ -85,34 +85,16 @@ router.post('/:id/approve', authenticateAdmin, requireRole('super_admin', 'manag
       );
       if (!withdrawal) throw new NotFoundError('Saque não encontrado ou já processado');
 
+      // Manual approval only - admin does the PIX transfer themselves
       await client.query(
-        "UPDATE withdrawals SET status = 'processing', approved_at = NOW(), approved_by = $1 WHERE id = $2",
+        "UPDATE withdrawals SET status = 'completed', approved_at = NOW(), approved_by = $1, completed_at = NOW() WHERE id = $2",
         [req.admin!.id, withdrawal.id]
       );
 
-      try {
-        const transfer = await processPixTransfer(
-          parseFloat(withdrawal.amount),
-          withdrawal.pix_key,
-          withdrawal.pix_key_type,
-          `Saque Palavrinha Premiada - ${withdrawal.holder_name}`
-        );
-
-        await client.query(
-          "UPDATE withdrawals SET status = 'completed', external_id = $1, completed_at = NOW() WHERE id = $2",
-          [transfer.externalId, withdrawal.id]
-        );
-
-        await client.query(
-          `UPDATE transactions SET status = 'completed' WHERE reference_type = 'withdrawal' AND reference_id = $1`,
-          [withdrawal.id]
-        );
-      } catch {
-        await client.query(
-          "UPDATE withdrawals SET status = 'approved', approved_at = NOW(), approved_by = $1 WHERE id = $2",
-          [req.admin!.id, withdrawal.id]
-        );
-      }
+      await client.query(
+        `UPDATE transactions SET status = 'completed' WHERE reference_type = 'withdrawal' AND reference_id = $1`,
+        [withdrawal.id]
+      );
 
       await client.query(
         `INSERT INTO notifications (user_id, title, message, type)
