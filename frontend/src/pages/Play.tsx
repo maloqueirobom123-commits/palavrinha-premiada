@@ -306,7 +306,6 @@ export default function Play() {
           grid-template-columns: repeat(7, 1fr);
           gap: 3px;
           opacity: 0.25;
-          margin-bottom: 0.5rem;
         }
         .play-preview-cell-bg {
           aspect-ratio: 1;
@@ -315,9 +314,14 @@ export default function Play() {
           border-radius: 4px;
         }
         .play-preview-word {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
           display: flex;
           justify-content: center;
           gap: 5px;
+          z-index: 1;
         }
         .play-preview-tile {
           width: 36px; height: 36px;

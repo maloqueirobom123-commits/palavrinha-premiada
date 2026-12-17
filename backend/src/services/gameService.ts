@@ -78,13 +78,12 @@ export async function startGameSession(userId: string, gameId: string) {
     throw new ValidationError('Limite diário de partidas atingido');
   }
 
-  // Auto-close any stuck playing sessions
-  await db.query(
-    "UPDATE game_sessions SET status = 'lost', finished_at = NOW() WHERE user_id = $1 AND status = 'playing'",
-    [userId]
-  );
-
   return db.transaction(async (client) => {
+    // Auto-close any stuck playing sessions (inside transaction for safety)
+    await client.query(
+      "UPDATE game_sessions SET status = 'lost', finished_at = NOW() WHERE user_id = $1 AND status = 'playing'",
+      [userId]
+    );
     if (parseFloat(game.entry_fee) > 0) {
       await debitWallet({
         userId,
