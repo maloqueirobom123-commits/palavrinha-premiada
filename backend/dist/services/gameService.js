@@ -175,9 +175,10 @@ async function submitGuess(userId, sessionId, guess) {
             }
         }
         const elapsed = Math.floor((Date.now() - new Date(session.started_at || session.created_at).getTime()) / 1000);
+        const finishedAt = finalStatus !== 'playing' ? new Date() : null;
         await client.query(`UPDATE game_sessions SET attempts = $1, attempts_count = $2, status = $3, score = $4,
-       prize_amount = $5, time_spent_seconds = $6, finished_at = CASE WHEN $3 != 'playing' THEN NOW() ELSE NULL END
-       WHERE id = $7`, [JSON.stringify(gameData), nextWord, finalStatus, score, prizeAmount, elapsed, sessionId]);
+       prize_amount = $5, time_spent_seconds = $6, finished_at = $7
+       WHERE id = $8`, [JSON.stringify(gameData), nextWord, finalStatus, score, prizeAmount, elapsed, finishedAt, sessionId]);
         // Build response
         const response = {
             correct: isCorrect,
