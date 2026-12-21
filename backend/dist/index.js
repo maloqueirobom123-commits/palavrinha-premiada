@@ -17,6 +17,7 @@ const withdrawals_1 = __importDefault(require("./routes/withdrawals"));
 const games_1 = __importDefault(require("./routes/games"));
 const support_1 = __importDefault(require("./routes/support"));
 const notifications_1 = __importDefault(require("./routes/notifications"));
+const affiliates_1 = __importDefault(require("./routes/affiliates"));
 const webhooks_1 = __importDefault(require("./routes/webhooks"));
 // Admin Routes
 const auth_2 = __importDefault(require("./routes/admin/auth"));
@@ -56,6 +57,7 @@ app.use('/api/withdrawals', withdrawals_1.default);
 app.use('/api/games', games_1.default);
 app.use('/api/support', support_1.default);
 app.use('/api/notifications', notifications_1.default);
+app.use('/api/affiliates', affiliates_1.default);
 app.use('/api/webhooks', webhooks_1.default);
 // Admin API Routes
 app.use('/api/admin/auth', auth_2.default);

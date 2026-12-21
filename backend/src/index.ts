@@ -13,6 +13,7 @@ import withdrawalRoutes from './routes/withdrawals';
 import gameRoutes from './routes/games';
 import supportRoutes from './routes/support';
 import notificationRoutes from './routes/notifications';
+import affiliateRoutes from './routes/affiliates';
 import webhookRoutes from './routes/webhooks';
 
 // Admin Routes
@@ -58,6 +59,7 @@ app.use('/api/withdrawals', withdrawalRoutes);
 app.use('/api/games', gameRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/affiliates', affiliateRoutes);
 app.use('/api/webhooks', webhookRoutes);
 
 // Admin API Routes

@@ -18,6 +18,7 @@ import GameHistory from './pages/GameHistory';
 import Profile from './pages/Profile';
 import Support from './pages/Support';
 import Notifications from './pages/Notifications';
+import Affiliates from './pages/Affiliates';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 
@@ -54,6 +55,7 @@ function AppRoutes() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/support" element={<Support />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/affiliates" element={<Affiliates />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" />} />

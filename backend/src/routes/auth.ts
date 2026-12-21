@@ -15,7 +15,7 @@ const router = Router();
 
 router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, email, password, phone, cpf } = req.body;
+    const { name, email, password, phone, cpf, ref: refCode } = req.body;
 
     if (!name || !email || !password) {
       throw new ValidationError('Nome, usuário e senha são obrigatórios');
@@ -78,10 +78,16 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const passwordHash = await bcrypt.hash(password, env.bcryptRounds);
     const verificationToken = generateToken();
 
+    let referredBy: string | null = null;
+    if (refCode) {
+      const { rows: [aff] } = await db.query('SELECT user_id FROM affiliates WHERE code = $1 AND is_active = true', [refCode]);
+      if (aff) referredBy = aff.user_id;
+    }
+
     const { rows: [user] } = await db.query(
-      `INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, cpf, status, created_at`,
-      [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean || null, verificationToken]
+      `INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token, referred_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, name, email, phone, cpf, status, created_at`,
+      [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean || null, verificationToken, referredBy]
     );
 
     await getOrCreateWallet(user.id);

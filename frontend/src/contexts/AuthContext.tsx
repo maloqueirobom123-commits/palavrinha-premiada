@@ -24,7 +24,7 @@ interface AuthContextType {
   wallet: Wallet | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: { name: string; email: string; password: string; phone: string; cpf?: string }) => Promise<void>;
+  register: (data: { name: string; email: string; password: string; phone: string; cpf?: string; ref?: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshUser();
   };
 
-  const register = async (regData: { name: string; email: string; password: string; phone: string; cpf?: string }) => {
+  const register = async (regData: { name: string; email: string; password: string; phone: string; cpf?: string; ref?: string }) => {
     const { data } = await api.post('/auth/register', regData);
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));

@@ -50,7 +50,7 @@ router.get('/', auth_1.authenticateAdmin, async (req, res, next) => {
         const search = req.query.search;
         const status = req.query.status;
         let query = `
-      SELECT u.id, u.name, u.email, u.phone, u.cpf, u.status, u.email_verified, u.last_login, u.created_at,
+      SELECT u.id, u.name, u.email, u.phone, u.cpf, u.status, u.email_verified, u.is_influencer, u.last_login, u.created_at,
              w.balance, w.bonus_balance, w.total_deposited, w.total_withdrawn
       FROM users u LEFT JOIN wallets w ON u.id = w.user_id WHERE 1=1`;
         let countQuery = 'SELECT COUNT(*) FROM users WHERE 1=1';
@@ -180,6 +180,24 @@ router.put('/:id/status', auth_1.authenticateAdmin, (0, auth_1.requireRole)('sup
             ipAddress: req.ip,
         });
         res.json({ user, message: `Usuário ${status === 'active' ? 'ativado' : status === 'suspended' ? 'suspenso' : 'bloqueado'}` });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+router.put('/:id/influencer', auth_1.authenticateAdmin, (0, auth_1.requireRole)('super_admin', 'manager'), async (req, res, next) => {
+    try {
+        const { is_influencer } = req.body;
+        const { rows: [user] } = await database_1.default.query('UPDATE users SET is_influencer = $1 WHERE id = $2 RETURNING id, name, is_influencer', [!!is_influencer, req.params.id]);
+        if (!user)
+            throw new errors_1.NotFoundError('Usuário não encontrado');
+        await (0, auditService_1.logAudit)({
+            actorType: 'admin', actorId: req.admin.id,
+            action: is_influencer ? 'user.set_influencer' : 'user.remove_influencer',
+            entityType: 'user', entityId: req.params.id,
+            details: { is_influencer: !!is_influencer }, ipAddress: req.ip,
+        });
+        res.json({ user, message: is_influencer ? 'Influenciador ativado' : 'Influenciador removido' });
     }
     catch (error) {
         next(error);

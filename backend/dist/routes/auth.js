@@ -17,7 +17,7 @@ const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 router.post('/register', async (req, res, next) => {
     try {
-        const { name, email, password, phone, cpf } = req.body;
+        const { name, email, password, phone, cpf, ref: refCode } = req.body;
         if (!name || !email || !password) {
             throw new errors_1.ValidationError('Nome, usuário e senha são obrigatórios');
         }
@@ -63,8 +63,14 @@ router.post('/register', async (req, res, next) => {
         }
         const passwordHash = await bcrypt_1.default.hash(password, env_1.env.bcryptRounds);
         const verificationToken = (0, helpers_1.generateToken)();
-        const { rows: [user] } = await database_1.default.query(`INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, cpf, status, created_at`, [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean || null, verificationToken]);
+        let referredBy = null;
+        if (refCode) {
+            const { rows: [aff] } = await database_1.default.query('SELECT user_id FROM affiliates WHERE code = $1 AND is_active = true', [refCode]);
+            if (aff)
+                referredBy = aff.user_id;
+        }
+        const { rows: [user] } = await database_1.default.query(`INSERT INTO users (name, email, password_hash, phone, cpf, email_verification_token, referred_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, name, email, phone, cpf, status, created_at`, [name.trim(), email.toLowerCase().trim(), passwordHash, phoneClean, cpfClean || null, verificationToken, referredBy]);
         await (0, walletService_1.getOrCreateWallet)(user.id);
         const token = jsonwebtoken_1.default.sign({ id: user.id, email: user.email, name: user.name, type: 'user' }, env_1.env.jwt.secret, { expiresIn: env_1.env.jwt.expiresIn });
         await (0, auditService_1.logAudit)({

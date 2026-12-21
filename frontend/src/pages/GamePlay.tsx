@@ -121,7 +121,7 @@ export default function GamePlay() {
     if (gameStatus !== 'playing' || !wordData) return;
     setTimer(timePerWord.current);
     const id = setInterval(() => {
-      setTimer(prev => {
+      setTimer((prev: number) => {
         if (prev <= 1) return 0;
         return prev - 1;
       });

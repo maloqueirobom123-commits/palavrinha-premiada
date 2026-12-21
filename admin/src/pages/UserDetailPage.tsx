@@ -15,6 +15,7 @@ export default function UserDetailPage() {
   const [balanceAmount, setBalanceAmount] = useState('');
   const [balanceDesc, setBalanceDesc] = useState('');
   const [balanceLoading, setBalanceLoading] = useState(false);
+  const [influencerLoading, setInfluencerLoading] = useState(false);
 
   useEffect(() => {
     api.get(`/admin/users/${id}`).then(({ data }) => { setUser(data.user); setLoading(false); }).catch(() => { setLoading(false); });
@@ -29,6 +30,18 @@ export default function UserDetailPage() {
 
   if (loading) return <div className="text-center py-12 text-gray-400">Carregando...</div>;
   if (!user) return <div className="text-center py-12 text-gray-400">Usuário não encontrado</div>;
+
+  const handleToggleInfluencer = async () => {
+    const next = !user.is_influencer;
+    if (!confirm(`${next ? 'Ativar' : 'Desativar'} modo influenciador para ${user.name}?`)) return;
+    setInfluencerLoading(true);
+    try {
+      const { data } = await api.put(`/admin/users/${id}/influencer`, { is_influencer: next });
+      setUser({ ...user, is_influencer: data.user.is_influencer });
+    } catch (err: any) {
+      alert(err.response?.data?.error || 'Erro');
+    } finally { setInfluencerLoading(false); }
+  };
 
   const handleStatusChange = async (newStatus: string) => {
     if (!confirm(`Deseja alterar o status para ${newStatus}?`)) return;
@@ -60,11 +73,15 @@ export default function UserDetailPage() {
             <div><span className="text-gray-500">Cadastro:</span> <span className="font-medium">{new Date(user.created_at).toLocaleString('pt-BR')}</span></div>
             <div><span className="text-gray-500">Último Login:</span> <span className="font-medium">{user.last_login ? new Date(user.last_login).toLocaleString('pt-BR') : 'Nunca'}</span></div>
             <div><span className="text-gray-500">ID:</span> <span className="font-mono text-xs">{user.id}</span></div>
+            <div><span className="text-gray-500">Influenciador:</span> <span className={`badge ${user.is_influencer ? 'badge-purple' : 'badge-gray'}`}>{user.is_influencer ? 'Sim' : 'Nao'}</span></div>
           </div>
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-2 mt-4 flex-wrap">
             {user.status !== 'active' && <button onClick={() => handleStatusChange('active')} className="btn-success">Ativar</button>}
             {user.status !== 'blocked' && <button onClick={() => handleStatusChange('blocked')} className="btn-danger">Bloquear</button>}
             {user.status === 'active' && <button onClick={() => handleStatusChange('suspended')} className="btn-warning">Suspender</button>}
+            <button onClick={handleToggleInfluencer} disabled={influencerLoading} className={user.is_influencer ? 'btn-secondary' : 'btn-primary'} style={{ marginLeft: 'auto' }}>
+              {influencerLoading ? '...' : user.is_influencer ? 'Remover Influenciador' : 'Ativar Influenciador'}
+            </button>
           </div>
         </div>
 

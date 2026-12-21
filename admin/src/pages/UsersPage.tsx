@@ -81,7 +81,7 @@ export default function UsersPage() {
               <tr><td colSpan={7} className="text-center py-8 text-gray-400">Nenhum usuário encontrado</td></tr>
             ) : users.map((u) => (
               <tr key={u.id} className="cursor-pointer" onClick={() => navigate(`/users/${u.id}`)}>
-                <td className="font-medium">{u.name}</td>
+                <td className="font-medium">{u.name} {u.is_influencer && <span className="badge badge-purple ml-1" style={{ fontSize: '0.65rem' }}>INF</span>}</td>
                 <td>{u.email}</td>
                 <td>{u.cpf || '-'}</td>
                 <td>
